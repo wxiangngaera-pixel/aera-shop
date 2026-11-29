@@ -828,7 +828,12 @@ async function fill(d){
  /* a Personalised Meal Plan Nova built ( 26th Nov 2026 ) : pl = [[day,"code:grams,code:grams"],…] */
  if((d.pl||[]).length){var n2=window.noState().items.length;
   var pm=d.pl.map(function(x,i){return{day:+x[0]||1,slot:i+1,comps:String(x[1]||'').split(',').map(function(t){var a=t.split(':');return{code:a[0],grams:+a[1]||0}}).filter(function(c){return c.code&&c.grams>0})}});
-  window.postMessage({type:'aera-plan',plan:{id:'',meals:pm,prefs:{spice:d.spice==='none'?'none':d.spice||'',seasoning:d.seas||''}}},location.origin);
+  /* Peter 29th Nov 2026 : a Cooked Weight plan keeps its Cooked grams ( ck ) and the Kitchen weighs the matching Raw grams,
+     worked out by the Meal Plan builder ( rawFromCooked ). It used to arrive as Raw grams by mistake ( Ong Xin Xin ). */
+  var wbx=0;if(d.basis==='cooked'){var mw=null;for(var t3=0;t3<60&&!mw;t3++){[].forEach.call(document.querySelectorAll('iframe'),function(f){try{var cw=f.contentWindow;if(!mw&&cw&&cw.BYCODE&&typeof cw.rawFromCooked==='function'&&typeof cw.clampG==='function')mw=cw}catch(e){}});if(!mw)await sleep(500)}
+   if(!mw)miss.push('Cooked Weight ( the grams came in as Raw — check them )');
+   else{wbx=1;var part=0;pm.forEach(function(m){m.comps.forEach(function(c){var r=mw.BYCODE[c.code]||mw.BYCODE[String(c.code).toLowerCase()];if(!r){part=1;return}var ck=c.grams,rw=null;try{rw=mw.clampG(r,mw.rawFromCooked(r,ck),1)}catch(e){}if(!(rw>0)){part=1;return}c.ck=ck;c.grams=Math.round(rw)})});if(part)miss.push('Cooked Weight for some items ( check them )')}}
+  window.postMessage({type:'aera-plan',plan:{id:'',meals:pm,wbx:wbx,prefs:{spice:d.spice==='none'?'none':d.spice||'',seasoning:d.seas||''}}},location.origin);
   for(var w2=0;w2<20&&window.noState().items.length===n2;w2++)await sleep(150);
   var got2=window.noState().items.length-n2;if(got2<pm.length)miss.push('Personalised Meal Plan ('+(pm.length-got2)+' of '+pm.length+' boxes)')}
  if(d.cart){var n1=window.noState().items.length;try{window.noCartRefresh()}catch(e){}
