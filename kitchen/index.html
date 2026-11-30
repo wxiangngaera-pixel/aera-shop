@@ -877,7 +877,10 @@ function drSummary(d){var n=(d.items||[]).reduce(function(a,i){return a+(+i.qty|
  return[(d.fulfil==='pickup'?'Self Pick-Up':'Delivery')+' · '+DAY(d.date)+(SLOT[d.slot]?', '+SLOT[d.slot]:''),bits.join(' + ')||'no meals yet',d.pack==='vacuum'?'Vacuum':'Bento',d.sp==='order'?'Sponsored':(PAYL[d.pay]||'')].filter(Boolean).join(' · ')}
 async function drLoad(){try{var q=await DB.collection('nova_drafts').get();DR.list=(q.docs||[]).map(function(x){var v=x.data();v.id=x.id;return v}).sort(function(a,b){return String(b.at).localeCompare(String(a.at))})}catch(e){DR.list=DR.list||[]}drPaint()}
 async function drSave(d){var id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);var x=JSON.parse(JSON.stringify(d));delete x.draft;delete x.auto;delete x.back;delete x.dry;
- await DB.doc('nova_drafts/'+id).set({at:new Date().toISOString(),name:String(d.name||''),email:String(d.email||''),d:x});return id}
+ /* Peter 30th Nov 2026 : the plan and the order details are also kept in small pieces next to d, so Nova can read them back for its Preview ( Nova reads at most 1,500 characters a field ) */
+ var sm={at:new Date().toISOString(),name:String(d.name||''),email:String(d.email||''),d:x,meta:{phone:x.phone||'',fulfil:x.fulfil||'',address:String(x.address||'').slice(0,300),date:x.date||'',slot:x.slot||'',basis:x.basis||'',spice:x.spice||'',seas:x.seas||'',pack:x.pack||'',pay:x.pay||'',sp:x.sp||''}};
+ if(Array.isArray(x.pl)){var byDay={};x.pl.forEach(function(r){var k='pl_'+(+r[0]||1);(byDay[k]=byDay[k]||[]).push(String(r[1]||''))});Object.keys(byDay).forEach(function(k){sm[k]=byDay[k]})}
+ await DB.doc('nova_drafts/'+id).set(sm);return id}
 async function drDel(id){try{await DB.doc('nova_drafts/'+id).delete()}catch(e){}DR.list=(DR.list||[]).filter(function(x){return x.id!==id});drPaint()}
 function drPaint(){var main=document.getElementById('main');if(!main||!/^#neworder/.test(location.hash||''))return;
  var box=document.getElementById('kcNovaDrafts');var L=DR.list||[];
