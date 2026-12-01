@@ -952,5 +952,21 @@ function back(key,obj){if(!d||!d.back)return;var j=b64e(obj);setTimeout(function
  function patch(){try{if(typeof window.pkTrayHtml==='function'&&!window.pkTrayHtml.__aeraBento&&typeof PK_PCT!=='undefined')window.pkTrayHtml=tray}catch(e){}}
  setInterval(patch,1000);patch();
 })();</script>
+<script id="kc-nova-inv">
+/* Peter 1st Dec 2026 : Nova's "Generate Invoice" . Nova opens /kitchen/?app=kc&novainv=<order id> after Boss confirms :
+   this opens that Order and presses the Order page's own "🧾 Generate Invoice" ( twice : tap + tap again to confirm ), so the
+   Invoice is the same one the button makes, numbered next in line. An Order that already has an Invoice just opens it. */
+(function(){var id=(location.search.match(/[?&]novainv=([^&#]+)/)||[])[1];if(!id)return;id=decodeURIComponent(id);var t0=Date.now(),went=0,taps=0;
+ function T(m,b){try{toast(m,b)}catch(e){}}
+ (function w(){if(Date.now()-t0>60000)return T('Nova : could not open that Order for its Invoice',1);
+  var ok=false;try{ok=!!(window.S&&S.ord&&S.ord[id])}catch(e){}
+  if(!ok)return setTimeout(w,500);
+  if(!went){went=1;location.hash='#orders/'+encodeURIComponent(id);return setTimeout(w,1200)}
+  var b=document.getElementById('kcOrdInv');if(!b)return setTimeout(w,500);
+  if(/Open Invoice/.test(b.textContent)&&!taps){b.click();try{history.replaceState(null,'',location.pathname+'?app=kc#orders/'+encodeURIComponent(id))}catch(e){}return}
+  if(/Issuing/.test(b.textContent))return setTimeout(w,500);
+  if(taps<2&&/Generate Invoice|Tap Again/.test(b.textContent)){taps++;b.click();return setTimeout(w,400)}
+  try{history.replaceState(null,'',location.pathname+'?app=kc#orders/'+encodeURIComponent(id))}catch(e){}})()})();
+</script>
 </body>
 </html>
