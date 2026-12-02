@@ -935,6 +935,12 @@ if(P==='/meal-plan'){plan();quick();freePlan();mealAdjust();oneFlow()}
 tapDemo();
 })();
 
+
+/* Speed ( Peter 2nd Dec 2026 ) : Meal photos come from aeramealprep.net/t/ at phone size ( ~18 KB each, was ~165 KB from Chatbees ) */
+(function(){var D=document;function ready(f){if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',f);else f()}var T={"MEAL-10":1,"MEAL-23":1,"MEAL-13":1,"MEAL-58":1,"MEAL-25":1,"MEAL-27":1,"MEAL-59":1,"MEAL-15":1,"MEAL-8":1,"MEAL-19":1,"MEAL-34":1,"MEAL-30":1,"MEAL-14":1,"MEAL-21":1,"MEAL-9":1,"MEAL-16":1,"MEAL-22":1,"MEAL-33":1,"MEAL-26":1,"MEAL-24":1,"MEAL-11":1,"MEAL-18":1,"MEAL-12":1,"MEAL-20":1,"MEAL-32":1,"MEAL-17":1,"MEAL-28":1,"MEAL-36":1,"MEAL-31":1};
+function sw(){[].forEach.call(D.querySelectorAll('[data-sku^="MEAL-"] img'),function(im){var a=im.closest('[data-sku]'),k=a&&a.getAttribute('data-sku');if(!T[k])return;var u='/t/'+k+'.webp';if(im.getAttribute('data-cut')!==u)im.setAttribute('data-cut',u);if(im.getAttribute('src')!==u)im.setAttribute('src',u);if(!im.getAttribute('decoding'))im.setAttribute('decoding','async')})}
+ready(function(){sw();try{var g=0;new MutationObserver(function(){clearTimeout(g);g=setTimeout(sw,60)}).observe(D.body,{childList:true,subtree:true})}catch(e){}});
+})();
 /*AERA-V2-END*/</script>
 <!-- build 2026-10-14T08:42:18.861Z -->
 </body></html>
