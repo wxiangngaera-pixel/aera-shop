@@ -763,5 +763,52 @@ function paint(){if(!/^#neworder/.test(location.hash||''))return;var save=[].fin
  box.innerHTML='<div class="h">Or send it to '+esc(who)+' instead of placing the Order</div><div class="s">'+(NO.email?'Goes into '+esc(who)+'’s account. Nothing is ordered or charged until '+esc(who)+' checks out.':'Pick a client with an AERA account first.')+'</div>'+
   '<div class="r"><button type="button"'+dis+' onclick="kcSendCust(\'plan\')">💾 Save to '+esc(who)+'’s Saved Meal Plans</button><button type="button"'+dis+' onclick="kcSendCust(\'cart\')">🛒 Put into '+esc(who)+'’s Cart</button><button type="button" class="y"'+dis+' onclick="kcSendCust(\'both\')">Both</button></div>';
  save.parentElement.insertAdjacentElement('beforebegin',box)}
-window.__kcSendBuild=build;setInterval(paint,500)})();</script></body>
+window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-nova-orb">
+/* Peter 3rd Dec 2026 : Nova inside the AERA backend apps ( Console, Order, New Order, Delivery, Warehouse, Accounts, Calculator, B2B ).
+   A glowing Nova orb ( bottom left ) shows ONLY when Boss is signed in. Tap it : Nova slides up over the app ( the app stays open underneath ),
+   tap ✕ to hide it again ( Nova keeps the conversation ), ↗ opens the full Nova app. Not on the customer site.
+   PREVIEW : only shows after opening the page once with ?novapreview=1 ( ?novapreview=0 turns it off ). */
+(function(){
+ var BOSS=['wxiangngaera@gmail.com','wxiangng@hotmail.com'],NOVA='https://wxiangngaera-pixel.github.io/ngwx-apps/apps/nova/?embed=1';
+ try{var q=(location.search.match(/[?&]novapreview=([01])/)||[])[1];if(q)localStorage.setItem('aera.nova.preview',q)}catch(e){}
+ function on(){try{return localStorage.getItem('aera.nova.preview')==='1'}catch(e){return false}}
+ function boss(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^sb-swpprjvubgcdsojapaad-auth-token/.test(k))continue;
+   var v=JSON.parse(localStorage.getItem(k)||'null'),u=v&&(v.user||(v.currentSession&&v.currentSession.user));
+   if(u&&BOSS.indexOf(String(u.email||'').toLowerCase())>=0)return true}}catch(e){}return false}
+ var CSS='#novaOrb{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:2147483000;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;'+
+  'background:radial-gradient(circle at 35% 30%,#a14fd8,#6B1F99 55%,#3d0a5c);box-shadow:0 0 20px rgba(107,31,153,.9),0 0 44px rgba(107,31,153,.45);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}'+
+  '#novaOrb::before,#novaOrb::after{content:"";position:absolute;border-radius:50%;pointer-events:none}'+
+  '#novaOrb::before{inset:-6px;border:2px solid transparent;border-top-color:#F37021;border-bottom-color:#3DBE29;animation:novaSpin 2.6s linear infinite}'+
+  '#novaOrb::after{inset:-11px;border:1px dashed rgba(163,91,214,.7);animation:novaSpin 9s linear infinite reverse}'+
+  '#novaOrb span{font:800 11px/1 Orbitron,"Space Grotesk",system-ui,sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 0 8px #fff}'+
+  '@keyframes novaSpin{to{transform:rotate(360deg)}}'+
+  '#novaSheet{position:fixed;inset:0;z-index:2147483001;background:rgba(5,7,15,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none}'+
+  '#novaSheet.on{display:block}'+
+  '#novaSheet .nw{position:absolute;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 28px);max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;overflow:hidden;background:#05070F;'+
+  'box-shadow:0 -6px 40px rgba(107,31,153,.6);border-top:1px solid #6B1F99;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}'+
+  '#novaSheet.on .nw{transform:none}'+
+  '#novaSheet .nh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(90deg,rgba(107,31,153,.35),rgba(243,112,33,.15),rgba(61,190,41,.15))}'+
+  '#novaSheet .nh b{font:800 16px Orbitron,"Space Grotesk",system-ui,sans-serif;letter-spacing:6px;color:#A35BD6}'+
+  '#novaSheet .nh button,#novaSheet .nh a{min-width:44px;min-height:40px;border-radius:12px;border:1px solid #6B1F99;background:rgba(15,22,38,.6);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;margin-left:8px}'+
+  '#novaSheet .nh a{border-color:#3DBE29;color:#3DBE29}#novaSheet .nh .x{border-color:#F37021;color:#F37021}'+
+  '#novaSheet iframe{flex:1;width:100%;border:0;background:#05070F}';
+ var frameMade=false;
+ function build(){
+  if(!document.body)return;
+  if(!document.getElementById('novaOrbCss')){var st=document.createElement('style');st.id='novaOrbCss';st.textContent=CSS;document.head.appendChild(st)}
+  if(!document.getElementById('novaOrb')){var b=document.createElement('button');b.id='novaOrb';b.type='button';b.setAttribute('aria-label','Open Nova');b.innerHTML='<span>NOVA</span>';b.onclick=open;document.body.appendChild(b)}
+  if(!document.getElementById('novaSheet')){var s=document.createElement('div');s.id='novaSheet';
+   s.innerHTML='<div class="nw"><div class="nh"><b>NOVA</b><span><a href="'+NOVA.replace('?embed=1','')+'" target="_blank" rel="noopener" aria-label="Open the full Nova app">↗</a><button type="button" class="x" aria-label="Close Nova">✕</button></span></div></div>';
+   s.querySelector('.x').onclick=close;s.onclick=function(e){if(e.target===s)close()};document.body.appendChild(s);frameMade=false}
+ }
+ function open(){var s=document.getElementById('novaSheet');if(!s)return;
+  if(!frameMade){var f=document.createElement('iframe');f.src=NOVA;f.title='Nova';f.allow='microphone; autoplay; clipboard-write';s.querySelector('.nw').appendChild(f);frameMade=true}
+  s.classList.add('on')}
+ function close(){var s=document.getElementById('novaSheet');if(s)s.classList.remove('on')}
+ function drop(){['novaOrb','novaSheet','novaOrbCss'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()})}
+ // the Console redraws the whole page when it loads : keep checking
+ setInterval(function(){if(on()&&boss())build();else drop()},1500);
+})();
+</script>
+</body>
 </html>
