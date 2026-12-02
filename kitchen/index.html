@@ -968,5 +968,26 @@ function back(key,obj){if(!d||!d.back)return;var j=b64e(obj);setTimeout(function
   if(taps<2&&/Generate Invoice|Tap Again/.test(b.textContent)){taps++;b.click();return setTimeout(w,400)}
   try{history.replaceState(null,'',location.pathname+'?app=kc#orders/'+encodeURIComponent(id))}catch(e){}})()})();
 </script>
+<script id="kc-nova-labels">
+/* Peter 2nd Dec 2026 : Nova's "print the macros stickers" . Nova opens /kitchen/?app=kc&novalabels=<order id>  or  &novalabels=date:YYYY-MM-DD
+   and this opens the Console's own "Edit Macros Labels" window for that Order / every Order of that day ( same 40 × 60 mm stickers as the
+   ⬇ Download Macros Labels button ). Boss checks them and taps the button there : straight to the Phomemo M200 over Bluetooth where the
+   browser can ( Chrome on the Redmi Pad ), otherwise a PDF to send to Print Master. Nothing is printed without his tap. */
+(function(){var v=(location.search.match(/[?&]novalabels=([^&#]+)/)||[])[1];if(!v)return;v=decodeURIComponent(v);var t0=Date.now(),went=0;
+ function T(m,b){try{toast(m,b)}catch(e){}}
+ function clean(h){try{history.replaceState(null,'',location.pathname+'?app=kc'+(h||''))}catch(e){}}
+ (function w(){if(Date.now()-t0>60000)return T('Nova : could not open the Macros Labels',1);
+  var ready=false;try{ready=!!(window.S&&S.ord&&Object.keys(S.ord).length&&typeof window.macroEdit==='function'&&typeof docketOrders==='function')}catch(e){}
+  if(!ready)return setTimeout(w,500);
+  var date=(/^date:(\d{4}-\d{2}-\d{2})$/.exec(v)||[])[1],ids,name;
+  if(date){if(!went){went=1;location.hash='#docket/'+date;return setTimeout(w,1200)}
+   ids=docketOrders(date).map(function(o){return o.id});name='aera-labels-'+date+'.pdf';clean('#docket/'+date)}
+  else{if(!S.ord[v])return T('Nova : that Order is not in the Console',1);
+   if(!went){went=1;location.hash='#orders/'+encodeURIComponent(v);return setTimeout(w,1200)}
+   ids=[v];clean('#orders/'+encodeURIComponent(v))}
+  if(!ids.length)return T('No orders to label on '+date,1);
+  var bt=!!(navigator.bluetooth&&typeof window.btPrintLabels==='function');
+  window.macroEdit(bt?'bt':'pdf',ids,name)})()})();
+</script>
 </body>
 </html>
