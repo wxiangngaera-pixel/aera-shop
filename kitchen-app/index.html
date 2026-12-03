@@ -814,5 +814,39 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
  setInterval(function(){if(on()&&boss())build();else drop()},1500);
 })();
 </script>
+<script id="kc-nova-hands">
+/* Peter 3rd Dec 2026 : Nova's hands in the Console, step 1 ( look and move only, nothing is saved ).
+   Nova ( in the NOVA orb panel ) asks this page to : list the pages, open a page, find an order, open an order, read the screen.
+   Only Boss's own Nova ( from its own web address ) is answered, and only while Boss is signed in here. */
+(function(){
+ var NOVA_ORIGIN='https://wxiangngaera-pixel.github.io',BOSS=['wxiangngaera@gmail.com','wxiangng@hotmail.com'];
+ function boss(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^(aera-kitchen-auth|sb-swpprjvubgcdsojapaad-auth-token)/.test(k))continue;
+   var v=JSON.parse(localStorage.getItem(k)||'null'),u=v&&(v.user||(v.currentSession&&v.currentSession.user));if(u&&BOSS.indexOf(String(u.email||'').toLowerCase())>=0)return true}}catch(e){}return false}
+ function pages(){var seen={},out=[];[].forEach.call(document.querySelectorAll('nav a[href^="#"],aside a[href^="#"],.side a[href^="#"],a[href^="#"]'),function(a){var h=a.getAttribute('href');if(!/^#[a-z]+$/.test(h))return;
+   var t=(a.textContent||'').replace(/\s+\d+\s*$/,'').replace(/\s+/g,' ').trim();if(!t||seen[h+t])return;seen[h+t]=1;out.push({page:t,hash:h})});return out}
+ function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9一-鿿]+/g,' ').trim()}
+ function goPage(q){q=String(q||'').trim();if(/^#[a-z]+(\/[\w-]+)?$/.test(q)){location.hash=q;return{ok:true,hash:q}}
+   var d=(q.match(/\d{4}-\d{2}-\d{2}/)||[])[0],n=norm(q.replace(/\d{4}-\d{2}-\d{2}/,'')),best=null,bs=0;
+   pages().forEach(function(p){var a=norm(p.page),s=a===n?100:(a.indexOf(n)>=0||n.indexOf(a)>=0)?60:n.split(' ').filter(function(w){return w&&a.indexOf(w)>=0}).length*10;if(s>bs){bs=s;best=p}});
+   if(!best||bs<10)return{ok:false,error:'No page like "'+q+'"',pages:pages().map(function(p){return p.page})};
+   var h=best.hash+(d&&/^#(docket|packing|progress|orders)$/.test(best.hash)?'/'+d:'');location.hash=h;return{ok:true,page:best.page,hash:h}}
+ function ordRow(id,o){var f=o.fulfil||{},c=o.customer||{},ca=o.cache||{};return{order_id:id,order_no:o.orderNo||'',customer:c.name||'',phone:c.phone||'',date:f.date||'',slot:f.slot||'',type:f.type||'',address:String(f.address||'').slice(0,120),status:o.status||'',boxes:ca.boxes||'',price_rm:ca.price||'',channel:o.channel||''}}
+ function findOrder(q){var S0=window.S;if(!S0||!S0.ord)return{ok:false,error:'The Console is still loading'};var n=norm(q),dg=String(q||'').replace(/\D/g,''),hits=[];
+   Object.keys(S0.ord).forEach(function(id){var o=S0.ord[id]||{},c=o.customer||{},hay=norm([o.orderNo,c.name,c.email,(o.fulfil||{}).date,o.status,o.notes].join(' ')),ph=String(c.phone||'').replace(/\D/g,''),s=0;
+     if(n&&hay.indexOf(n)>=0)s+=10;n.split(' ').forEach(function(w){if(w.length>1&&hay.indexOf(w)>=0)s+=2});if(dg.length>=6&&ph.indexOf(dg.slice(-8))>=0)s+=12;if(s)hits.push([s,(o.fulfil||{}).date||'',id,o])});
+   hits.sort(function(a,b){return b[0]-a[0]||(b[1]>a[1]?1:-1)});return{ok:true,count:hits.length,orders:hits.slice(0,8).map(function(h){return ordRow(h[2],h[3])})}}
+ function openOrder(id){var S0=window.S;if(!S0||!S0.ord||!S0.ord[id])return{ok:false,error:'No order with that id'};location.hash='#orders/'+encodeURIComponent(id);return{ok:true,order:ordRow(id,S0.ord[id])}}
+ function readScreen(){var m=document.querySelector('main')||document.body;var t=(m.innerText||'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();return{ok:true,hash:location.hash,title:document.title,text:t.slice(0,7000),more:t.length>7000}}
+ addEventListener('message',function(e){if(e.origin!==NOVA_ORIGIN||!e.data||!e.data.novaCmd)return;var c=e.data.novaCmd,r;
+   try{if(!boss())r={ok:false,error:'Boss is not signed in to the Console here'};
+    else if(c.kind==='list_pages')r={ok:true,pages:pages().map(function(p){return p.page}),now:location.hash};
+    else if(c.kind==='go_page')r=goPage(c.page);
+    else if(c.kind==='find_order')r=findOrder(c.query);
+    else if(c.kind==='open_order')r=openOrder(c.order_id);
+    else if(c.kind==='read_screen')r=readScreen();
+    else r={ok:false,error:'Nova can only look and move in the Console for now'}}catch(err){r={ok:false,error:String(err&&err.message||err)}}
+   try{e.source.postMessage({novaRes:{id:c.id,res:r}},NOVA_ORIGIN)}catch(err){}});
+})();
+</script>
 </body>
 </html>
