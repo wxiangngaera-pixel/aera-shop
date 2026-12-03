@@ -962,14 +962,14 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
    var unit=(el.parentElement&&el.parentElement.innerText||'').replace(/\s+/g,' ').trim();if(col&&t.indexOf(col)<0)t+=' \u00b7 '+col;if(unit&&unit.length<8)t+=' ( '+unit+' )'}
   return t.slice(0,70)}
  function fields(){var out=[],seen={};[].forEach.call(document.querySelectorAll('main input,main select,main textarea,body>div input,body>div select,body>div textarea,main button[onclick^="calOpen"],body>div button[onclick^="calOpen"]'),function(el){
-   if(!vis(el))return;var tp=el.tagName==='BUTTON'?'date':el.tagName==='SELECT'?'select':el.tagName==='TEXTAREA'?'text':(el.type||'text');if(/^(hidden|search|submit|button)$/.test(tp))return;if(tp==='file'&&!/image|pdf|\*/.test(el.accept||'*'))return;
+   if(!vis(el)&&!(el.type==='file'&&el.closest('label')&&vis(el.closest('label'))))return;var tp=el.tagName==='BUTTON'?'date':el.tagName==='SELECT'?'select':el.tagName==='TEXTAREA'?'text':(el.type||'text');if(/^(hidden|search|submit|button)$/.test(tp))return;if(tp==='file'&&!/image|pdf|\*/.test(el.accept||'*'))return;
    var lb=labelOf(el),k=lb+'|'+tp;seen[k]=(seen[k]||0)+1;var f={key:k+'|'+seen[k],label:lb,type:tp,el:el};
    if(tp==='select'){f.value=el.value;f.options=[].map.call(el.options,function(o){return o.value===o.text?o.value:o.value+' = '+o.text.trim()}).slice(0,40)}
    else if(tp==='checkbox')f.value=el.checked;else if(tp==='date'){f.value=el.textContent.trim();var m=/calOpen\('([^']*)','([^']*)','([^']*)','([^']*)'\)/.exec(el.getAttribute('onclick')||'');if(m){f.cal={fn:m[3],arg:m[4]}}}else f.value=el.value;
    if(tp==='checkbox'&&/ACX\.sel|dkUser|ingTick/.test(el.getAttribute('onchange')||''))return;out.push(f)});return out}
  function buttons(){var out=[],seen={};[].forEach.call(document.querySelectorAll('main button,body>div button,main [onclick].btn'),function(b){if(!vis(b))return;var t=b.textContent.replace(/\s+/g,' ').trim();if(!t||/^calOpen/.test(b.getAttribute('onclick')||''))return;
    seen[t]=(seen[t]||0)+1;var row=b.closest('tr,li,.card,.ocard,.row')||b.parentElement,rt=row?(row.innerText||'').replace(/\s+/g,' ').trim():'',on=(rt.match(/\b(AERA|AK|ORD)-[\w-]+/)||[])[0]||'';
-   out.push({key:t+'|'+seen[t],text:t,ctx:on||rt.slice(0,50),el:b})});return out}
+   out.push({key:t+'|'+seen[t],text:t,ctx:on,el:b})});return out}
  function readForm(){var F=fields(),B=buttons();return{ok:true,page:location.hash,fields:F.slice(0,60).map(function(f,i){var o={f:i,label:f.label,type:f.type,value:f.value};if(f.options)o.options=f.options;return o}),
    buttons:B.slice(0,80).map(function(b,i){var o={b:i,text:b.text.slice(0,40),opens_only:OPENERS.test(b.text)};if(b.ctx&&b.ctx!==b.text)o.for=b.ctx;return o})}}
  function dataBlob(d){var m=/^data:([^;]+);base64,(.*)$/.exec(d);var bin=atob(m[2]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m[1]})}
