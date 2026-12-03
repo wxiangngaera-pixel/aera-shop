@@ -1111,9 +1111,12 @@ function back(key,obj){if(!d||!d.back)return;var j=b64e(obj);setTimeout(function
     Console screen ( Nova's own panel, bar and orb left out ) goes to Nova's chat. */
  var h2cP=null;function h2c(){return h2cP||(h2cP=new Promise(function(res,rej){if(window.html2canvas)return res(window.html2canvas);var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';sc.onload=function(){res(window.html2canvas)};sc.onerror=function(){h2cP=null;rej(new Error('no html2canvas'))};document.head.appendChild(sc)}))}
  async function proof(done){try{await new Promise(function(r){setTimeout(r,1200)});var H=await h2c();
-   var cv=await H(document.body,{x:scrollX,y:scrollY,width:innerWidth,height:innerHeight,windowWidth:innerWidth,windowHeight:innerHeight,scale:Math.min(2,900/innerWidth),useCORS:true,logging:false,
-    ignoreElements:function(el){return el.id==='novaSheet'||el.id==='novaOrb'||el.id==='novaBar'}});
-   var img=cv.toDataURL('image/jpeg',0.72),f=document.querySelector('#novaSheet iframe');if(f&&f.contentWindow)f.contentWindow.postMessage({novaProof:{done:done,img:img,at:new Date().toISOString(),page:location.hash}},NOVA_ORIGIN)}catch(e){try{toast('Nova : could not take the proof photo',1)}catch(x){}}}
+   /* the page itself ( main ) is drawn, then cut to what is on screen : drawing the whole body comes out blank in the Console */
+   var m=document.querySelector('main')||document.body,R=m.getBoundingClientRect();
+   var big=await H(m,{scale:Math.min(2,900/Math.max(1,R.width)),useCORS:true,logging:false,ignoreElements:function(el){return el.id==='novaSheet'||el.id==='novaOrb'||el.id==='novaBar'}});
+   var k=big.width/R.width,top=Math.max(0,-R.top),hh=Math.max(1,Math.min(innerHeight-Math.max(0,R.top),R.height-top)),cv=document.createElement('canvas');
+   cv.width=big.width;cv.height=Math.round(hh*k);cv.getContext('2d').drawImage(big,0,Math.round(top*k),big.width,cv.height,0,0,big.width,cv.height);
+   var img=cv.toDataURL('image/jpeg',0.75),f=document.querySelector('#novaSheet iframe');if(f&&f.contentWindow)f.contentWindow.postMessage({novaProof:{done:done,img:img,at:new Date().toISOString(),page:location.hash}},NOVA_ORIGIN)}catch(e){try{toast('Nova : could not take the proof photo',1)}catch(x){}}}
  async function run(tok,how){if(!P||P.token!==tok)return{ok:false,error:'Nothing is waiting, or it was already done'};var p=P;
   try{say('Saving…');await p.go();P=null;drop();try{toast('Nova · '+p.done)}catch(e){}proof(p.done);return{ok:true,done:p.done,how:how,proof:'a photo of the screen is on its way to the chat'}}
   catch(e){say('Not saved : '+(e&&e.message||e));return{ok:false,error:String(e&&e.message||e)}}}
@@ -1162,7 +1165,8 @@ function back(key,obj){if(!d||!d.back)return;var j=b64e(obj);setTimeout(function
   [].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')});
   pick.forEach(function(r){var row=r.el.closest('tr,li,label')||r.el.parentElement;if(row)row.classList.add('novaPick')});try{(pick[0].el.closest('tr,li,label')||pick[0].el).scrollIntoView({block:'center'})}catch(e){}
   var keys=pick.map(function(r){return r.key}),n=pick.length,word=want?'Tick':'Untick';
-  P={token:tokNew(),kind:'ticks',title:word+' '+n+' item'+(n>1?'s':'')+' · '+(location.hash.replace('#','')||'this page'),
+  var hs=location.hash.replace('#','').split('/'),pgName={docket:'Kitchen Docket',packing:'Cook & Pack',progress:'Prep Progress'}[hs[0]]||hs[0]||'this page';
+  P={token:tokNew(),kind:'ticks',title:word+' '+n+' item'+(n>1?'s':'')+' · '+pgName+(hs[1]?' · '+nice(hs[1]):''),
    rows:pick.slice(0,5).map(function(r){return[r.text.slice(0,50),want?'☐':'☑',want?'☑':'☐']}).concat(n>5?[['… and '+(n-5)+' more','','']]:[]),
    done:word+'ed '+n+' item'+(n>1?'s':''),go:async function(){var miss=0;for(var i=0;i<keys.length;i++){var r=byKey(keys[i]);if(!r){miss++;continue}if(r.el.checked===want)continue;
      r.el.checked=want;r.el.dispatchEvent(new Event('change',{bubbles:true}));if(r.el.getAttribute('onclick')&&!r.el.getAttribute('onchange'))r.el.dispatchEvent(new Event('click'));await new Promise(function(z){setTimeout(z,120)})}
