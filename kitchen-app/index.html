@@ -993,10 +993,20 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
     if(press){var b=bByKey(press.key);if(!b)b=buttons().filter(function(y){return y.text===press.text})[0];if(!b)throw new Error('the "'+press.text+'" button is gone');b.el.click();await new Promise(function(z){setTimeout(z,900)})}
     [].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')})}};
   bar();return{ok:true,pending:true,token:P.token,summary:title+' : '+rows.map(function(r){return r[0]+' '+r[2]}).join(', ')}}
+ /* Delivery ( 3rd Dec 2026 ) : a photo Boss attached in Nova is filed as the order's Delivered Photo, the Delivery app's own way
+    ( kcProofUp : saves the photo, marks the order Delivered and sends the customer their Delivered message ) : after his Confirm. */
+ function prepProof(c){var id=c.order_id,o=order(id);if(!/^data:image\/(jpeg|png|webp);base64,/.test(c.image||''))throw new Error('No photo : Boss must attach the photo in Nova first ( 📎 )');
+  if(typeof window.kcProofUp!=='function')throw new Error('This app cannot save Delivered Photos');
+  try{location.hash='#orders/'+encodeURIComponent(id)}catch(e){}
+  P={token:tokNew(),kind:'proof',title:'📷 Delivered Photo · '+(o.orderNo||'Order')+' · '+((o.customer||{}).name||''),
+   rows:[['Photo','–','your attached photo'],['Status',sName(o.status||'new'),'Delivered'],['Customer','','gets the Delivered message']],done:(o.orderNo||'Order')+' delivered, photo saved',
+   go:async function(){var b=await (await fetch(c.image)).blob(),f=new File([b],'delivered.jpg',{type:b.type||'image/jpeg'});var inp={files:[f],value:'',closest:function(){return null}};
+    await kcProofUp(id,inp);var oo=S.ord[id]||{};if(!oo.proof)throw new Error('the photo was not saved')}};
+  bar();return{ok:true,pending:true,token:P.token,summary:P.title+' : save the photo and mark Delivered'}}
  async function onMsg(e){if(e.origin!==NOVA_ORIGIN||!e.data||!e.data.novaCmd)return;var c=e.data.novaCmd,r=null;
-  if(!/^(prepare_status|prepare_delivery|prepare_notes|list_ticks|prepare_ticks|read_form|prepare_form|press_button|confirm|cancel|pending)$/.test(c.kind))return;
+  if(!/^(prepare_status|prepare_delivery|prepare_notes|list_ticks|prepare_ticks|read_form|prepare_form|press_button|prepare_proof|confirm|cancel|pending)$/.test(c.kind))return;
   try{if(!boss())r={ok:false,error:'Boss is not signed in to the Console here'};
-   else if(c.kind==='prepare_status')r=prepStatus(c);else if(c.kind==='prepare_delivery')r=prepDelivery(c);else if(c.kind==='prepare_notes')r=prepNotes(c);else if(c.kind==='list_ticks')r=listTicks();else if(c.kind==='prepare_ticks')r=prepTicks(c);else if(c.kind==='read_form')r=readForm();else if(c.kind==='prepare_form')r=prepForm(c);else if(c.kind==='press_button')r=pressOpener(c);
+   else if(c.kind==='prepare_status')r=prepStatus(c);else if(c.kind==='prepare_delivery')r=prepDelivery(c);else if(c.kind==='prepare_notes')r=prepNotes(c);else if(c.kind==='list_ticks')r=listTicks();else if(c.kind==='prepare_ticks')r=prepTicks(c);else if(c.kind==='read_form')r=readForm();else if(c.kind==='prepare_form')r=prepForm(c);else if(c.kind==='press_button')r=pressOpener(c);else if(c.kind==='prepare_proof')r=prepProof(c);
    else if(c.kind==='confirm')r=await run(c.token,'voice');else if(c.kind==='cancel')r=cancel();else r={ok:true,pending:!!P,token:P&&P.token,summary:P&&P.title}}
   catch(err){r={ok:false,error:String(err&&err.message||err)}}
   try{e.source.postMessage({novaRes:{id:c.id,res:r}},NOVA_ORIGIN)}catch(err){}}
