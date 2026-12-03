@@ -769,7 +769,7 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
    tap ✕ to hide it again ( Nova keeps the conversation ), ↗ opens the full Nova app. Not on the customer site.
    Approved by Boss 3rd Dec 2026 : on for him everywhere ( ?novapreview=0 hides it on that device, ?novapreview=1 shows it again ). */
 (function(){
- var BOSS=['wxiangngaera@gmail.com','wxiangng@hotmail.com'],NOVA='https://wxiangngaera-pixel.github.io/ngwx-apps/apps/nova/?embed=1';
+ var BOSS=['wxiangngaera@gmail.com','wxiangng@hotmail.com'],NOVA='https://wxiangngaera-pixel.github.io/ngwx-apps/apps/nova/?embed=voice',NOVA_ORIGIN='https://wxiangngaera-pixel.github.io';
  try{var q=(location.search.match(/[?&]novapreview=([01])/)||[])[1];if(q)localStorage.setItem('aera.nova.preview',q)}catch(e){}
  function on(){try{return localStorage.getItem('aera.nova.preview')!=='0'}catch(e){return true}}
  function boss(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^(aera-kitchen-auth|sb-swpprjvubgcdsojapaad-auth-token)/.test(k))continue;
@@ -784,7 +784,7 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
   '@keyframes novaSpin{to{transform:rotate(360deg)}}'+
   '#novaSheet{position:fixed;inset:0;z-index:2147483001;background:rgba(5,7,15,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none}'+
   '#novaSheet.on{display:block}'+
-  '#novaSheet .nw{position:absolute;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 28px);max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;overflow:hidden;background:#05070F;'+
+  '#novaSheet .nw{position:absolute;left:0;right:0;bottom:0;top:32vh;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;overflow:hidden;background:#05070F;'+
   'box-shadow:0 -6px 40px rgba(107,31,153,.6);border-top:1px solid #6B1F99;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}'+
   '#novaSheet.on .nw{transform:none}'+
   '#novaSheet .nh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(90deg,rgba(107,31,153,.35),rgba(243,112,33,.15),rgba(61,190,41,.15))}'+
@@ -798,13 +798,17 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
   if(!document.getElementById('novaOrbCss')){var st=document.createElement('style');st.id='novaOrbCss';st.textContent=CSS;document.head.appendChild(st)}
   if(!document.getElementById('novaOrb')){var b=document.createElement('button');b.id='novaOrb';b.type='button';b.setAttribute('aria-label','Open Nova');b.innerHTML='<span>NOVA</span>';b.onclick=open;document.body.appendChild(b)}
   if(!document.getElementById('novaSheet')){var s=document.createElement('div');s.id='novaSheet';
-   s.innerHTML='<div class="nw"><div class="nh"><b>NOVA</b><span><a href="'+NOVA.replace('?embed=1','')+'" target="_blank" rel="noopener" aria-label="Open the full Nova app">↗</a><button type="button" class="x" aria-label="Close Nova">✕</button></span></div></div>';
+   s.innerHTML='<div class="nw"><div class="nh"><b>NOVA</b><span><a href="'+NOVA.replace('?embed=voice','')+'" target="_blank" rel="noopener" aria-label="Open the full Nova app">↗</a><button type="button" class="x" aria-label="Close Nova">✕</button></span></div></div>';
    s.querySelector('.x').onclick=close;s.onclick=function(e){if(e.target===s)close()};document.body.appendChild(s);frameMade=false}
  }
+ function say(m){var f=document.querySelector('#novaSheet iframe');try{if(f&&f.contentWindow)f.contentWindow.postMessage({nova:m},NOVA_ORIGIN)}catch(e){}}
+ // 3rd Dec 2026 ( Peter ) : tap the orb and just talk. First tap loads Nova's talk mode ( it starts listening itself ); later taps say "talk".
+ // Closing the panel says "stop" : the mic and any live call switch off.
  function open(){var s=document.getElementById('novaSheet');if(!s)return;
   if(!frameMade){var f=document.createElement('iframe');f.src=NOVA;f.title='Nova';f.allow='microphone; autoplay; clipboard-write';s.querySelector('.nw').appendChild(f);frameMade=true}
+  else say('talk');
   s.classList.add('on')}
- function close(){var s=document.getElementById('novaSheet');if(s)s.classList.remove('on')}
+ function close(){var s=document.getElementById('novaSheet');if(s)s.classList.remove('on');say('stop')}
  function drop(){['novaOrb','novaSheet','novaOrbCss'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()})}
  // the Console redraws the whole page when it loads : keep checking
  setInterval(function(){if(on()&&boss())build();else drop()},1500);
