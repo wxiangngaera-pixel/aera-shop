@@ -949,7 +949,8 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
  /* Step 4 ( 3rd Dec 2026 ) : forms. Nova reads the form that is open ( Expenses, Operating Expenses, Supplier Invoices, Mark Paid,
     Stock Count, Wastage ... ), PREPARES what to type / pick and which button to press ( the fields glow ), and on Confirm fills them in
     the Console's own way and presses the button. Only harmless "open" buttons ( + Add Invoice, Mark Paid, Edit, View ) are pressed without a Confirm. */
- var OPENERS=/^(\+\s*add invoice|\+\s*add expense|mark paid|edit|view all entries|show [\w ]+|hide|daily|weekly|monthly|open)$/i;
+ /* buttons that only open a form or switch a choice inside a form that is not saved yet ( Accounts : Ingredient / Operating Expense, Paid Already / Pay Later, + Add Item ... ) */
+ var OPENERS=/^(\+\s*add invoice|\+\s*add expense|\+\s*add item|\+\s*new invoice|\+\s*new quotation|mark paid|edit|view all entries|show [\w ]+|hide|daily|weekly|monthly|open|today|last \d+ days|all|ingredient|operational item|operating expense|staff meal \/ allowance|paid already \( receipt \)|pay later \( invoice \)|raw ingredient|cooked food|packed meals|packaging|groceries\d*|suppliers\d*|(protein|carbs|vegetables|fruit|egg \/ dairy|sauces|oils|seasoning|others) \( \d+ \))$/i;
  function vis(el){if(!el||!el.offsetParent&&getComputedStyle(el).position!=='fixed')return false;if(el.closest('#novaSheet,#novaBar,#novaOrb,aside,.side,header'))return false;if(el.id==='gsQ')return false;return true}
  function labelOf(el){var t=el.getAttribute('aria-label')||'';if(!t){var p=el.closest('label');if(p)t=p.textContent}
   if(!t){var n=el;for(var up=0;up<4&&n&&!t;up++){n=n.parentElement;if(!n)break;var l=n.querySelector('label,.lb,.lbl');if(l&&!l.contains(el))t=l.textContent}}
@@ -961,7 +962,7 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
    var unit=(el.parentElement&&el.parentElement.innerText||'').replace(/\s+/g,' ').trim();if(col&&t.indexOf(col)<0)t+=' \u00b7 '+col;if(unit&&unit.length<8)t+=' ( '+unit+' )'}
   return t.slice(0,70)}
  function fields(){var out=[],seen={};[].forEach.call(document.querySelectorAll('main input,main select,main textarea,body>div input,body>div select,body>div textarea,main button[onclick^="calOpen"],body>div button[onclick^="calOpen"]'),function(el){
-   if(!vis(el))return;var tp=el.tagName==='BUTTON'?'date':el.tagName==='SELECT'?'select':el.tagName==='TEXTAREA'?'text':(el.type||'text');if(/^(file|hidden|search|submit|button)$/.test(tp))return;
+   if(!vis(el))return;var tp=el.tagName==='BUTTON'?'date':el.tagName==='SELECT'?'select':el.tagName==='TEXTAREA'?'text':(el.type||'text');if(/^(hidden|search|submit|button)$/.test(tp))return;if(tp==='file'&&!/image|pdf|\*/.test(el.accept||'*'))return;
    var lb=labelOf(el),k=lb+'|'+tp;seen[k]=(seen[k]||0)+1;var f={key:k+'|'+seen[k],label:lb,type:tp,el:el};
    if(tp==='select'){f.value=el.value;f.options=[].map.call(el.options,function(o){return o.value===o.text?o.value:o.value+' = '+o.text.trim()}).slice(0,40)}
    else if(tp==='checkbox')f.value=el.checked;else if(tp==='date'){f.value=el.textContent.trim();var m=/calOpen\('([^']*)','([^']*)','([^']*)','([^']*)'\)/.exec(el.getAttribute('onclick')||'');if(m){f.cal={fn:m[3],arg:m[4]}}}else f.value=el.value;
@@ -971,6 +972,7 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
    out.push({key:t+'|'+seen[t],text:t,ctx:on||rt.slice(0,50),el:b})});return out}
  function readForm(){var F=fields(),B=buttons();return{ok:true,page:location.hash,fields:F.slice(0,60).map(function(f,i){var o={f:i,label:f.label,type:f.type,value:f.value};if(f.options)o.options=f.options;return o}),
    buttons:B.slice(0,80).map(function(b,i){var o={b:i,text:b.text.slice(0,40),opens_only:OPENERS.test(b.text)};if(b.ctx&&b.ctx!==b.text)o.for=b.ctx;return o})}}
+ function dataBlob(d){var m=/^data:([^;]+);base64,(.*)$/.exec(d);var bin=atob(m[2]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m[1]})}
  function fByKey(k){var x=null;fields().forEach(function(f){if(f.key===k)x=f});return x}
  function bByKey(k){var x=null;buttons().forEach(function(b){if(b.key===k)x=b});return x}
  function pressOpener(c){var B=buttons(),b=c.b!=null?B[+c.b]:B.filter(function(x){return x.text.toLowerCase()===String(c.text||'').toLowerCase()})[0];
@@ -978,6 +980,7 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
   b.el.click();return{ok:true,pressed:b.text,note:'read_form again to see what opened'}}
  function setField(f,v){var el=f.el;
   if(f.type==='date'){if(!f.cal||typeof window[f.cal.fn]!=='function')throw new Error('cannot set the date '+f.label);window[f.cal.fn](f.cal.arg,v);return}
+  if(f.type==='file'){if(!/^data:/.test(String(v)))throw new Error('No photo : Boss must attach it in Nova first');var bb=dataBlob(String(v)),dt=new DataTransfer();dt.items.add(new File([bb],/pdf/.test(bb.type)?'receipt.pdf':'receipt.jpg',{type:bb.type}));el.files=dt.files;el.dispatchEvent(new Event('change',{bubbles:true}));return}
   if(f.type==='checkbox'){var on=v===true||v==='true'||v==='yes';if(el.checked!==on){el.checked=on;el.dispatchEvent(new Event('change',{bubbles:true}))}return}
   if(f.type==='select'){var opt=[].filter.call(el.options,function(o){return o.value===String(v)||o.text.trim().toLowerCase()===String(v).toLowerCase()})[0];if(!opt)throw new Error('"'+v+'" is not a choice for '+f.label);el.value=opt.value;el.dispatchEvent(new Event('change',{bubbles:true}));return}
   var proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,String(v));
@@ -987,7 +990,7 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
    if(f.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(String(x.value)))throw new Error('dates are YYYY-MM-DD');
    /* a box that fills only after an earlier one ( e.g. Wastage : Amount after the Ingredient ) is checked when it is filled */
    if(f.type==='select'&&f.el.options.length>1&&![].some.call(f.el.options,function(o){return o.value===String(x.value)||o.text.trim().toLowerCase()===String(x.value).toLowerCase()}))throw new Error('"'+x.value+'" is not a choice for '+f.label);
-   plan.push({key:f.key,value:x.value});rows.push([f.label||f.type,String(f.value===''||f.value==null?'–':f.value).slice(0,40),f.type==='date'?nice(String(x.value)):String(x.value).slice(0,50)])});
+   plan.push({key:f.key,value:x.value});rows.push([f.type==='file'?'\ud83d\udcce '+(f.label||'File'):(f.label||f.type),f.type==='file'?'\u2013':String(f.value===''||f.value==null?'\u2013':f.value).slice(0,40),f.type==='file'?'your attached photo':f.type==='date'?nice(String(x.value)):String(x.value).slice(0,50)])});
   var press=null;if(c.press!=null&&c.press!==''){var b=typeof c.press==='number'||/^\d+$/.test(String(c.press))?B[+c.press]:B.filter(function(y){return y.text.toLowerCase()===String(c.press).toLowerCase()})[0];if(!b)throw new Error('No button "'+c.press+'"');press={key:b.key,text:b.text}}
   if(!plan.length&&!press)throw new Error('Nothing to fill or press');
   [].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')});
