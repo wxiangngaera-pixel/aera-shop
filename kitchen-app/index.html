@@ -767,11 +767,11 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
 /* Peter 3rd Dec 2026 : Nova inside the AERA backend apps ( Console, Order, New Order, Delivery, Warehouse, Accounts, Calculator, B2B ).
    A glowing Nova orb ( bottom left ) shows ONLY when Boss is signed in. Tap it : Nova slides up over the app ( the app stays open underneath ),
    tap ✕ to hide it again ( Nova keeps the conversation ), ↗ opens the full Nova app. Not on the customer site.
-   PREVIEW : only shows after opening the page once with ?novapreview=1 ( ?novapreview=0 turns it off ). */
+   Approved by Boss 3rd Dec 2026 : on for him everywhere ( ?novapreview=0 hides it on that device, ?novapreview=1 shows it again ). */
 (function(){
  var BOSS=['wxiangngaera@gmail.com','wxiangng@hotmail.com'],NOVA='https://wxiangngaera-pixel.github.io/ngwx-apps/apps/nova/?embed=1';
  try{var q=(location.search.match(/[?&]novapreview=([01])/)||[])[1];if(q)localStorage.setItem('aera.nova.preview',q)}catch(e){}
- function on(){try{return localStorage.getItem('aera.nova.preview')==='1'}catch(e){return false}}
+ function on(){try{return localStorage.getItem('aera.nova.preview')!=='0'}catch(e){return true}}
  function boss(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^(aera-kitchen-auth|sb-swpprjvubgcdsojapaad-auth-token)/.test(k))continue;
    var v=JSON.parse(localStorage.getItem(k)||'null'),u=v&&(v.user||(v.currentSession&&v.currentSession.user));
    if(u&&BOSS.indexOf(String(u.email||'').toLowerCase())>=0)return true}}catch(e){}return false}
