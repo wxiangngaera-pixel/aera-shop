@@ -998,7 +998,7 @@ function back(key,obj){if(!d||!d.back)return;var j=b64e(obj);setTimeout(function
  var BOSS=['wxiangngaera@gmail.com','wxiangng@hotmail.com'],NOVA='https://wxiangngaera-pixel.github.io/ngwx-apps/apps/nova/?embed=1';
  try{var q=(location.search.match(/[?&]novapreview=([01])/)||[])[1];if(q)localStorage.setItem('aera.nova.preview',q)}catch(e){}
  function on(){try{return localStorage.getItem('aera.nova.preview')==='1'}catch(e){return false}}
- function boss(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^sb-swpprjvubgcdsojapaad-auth-token/.test(k))continue;
+ function boss(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^(aera-kitchen-auth|sb-swpprjvubgcdsojapaad-auth-token)/.test(k))continue;
    var v=JSON.parse(localStorage.getItem(k)||'null'),u=v&&(v.user||(v.currentSession&&v.currentSession.user));
    if(u&&BOSS.indexOf(String(u.email||'').toLowerCase())>=0)return true}}catch(e){}return false}
  var CSS='#novaOrb{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:2147483000;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;'+
