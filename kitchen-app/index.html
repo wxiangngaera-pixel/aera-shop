@@ -775,7 +775,7 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
  function boss(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^(aera-kitchen-auth|sb-swpprjvubgcdsojapaad-auth-token)/.test(k))continue;
    var v=JSON.parse(localStorage.getItem(k)||'null'),u=v&&(v.user||(v.currentSession&&v.currentSession.user));
    if(u&&BOSS.indexOf(String(u.email||'').toLowerCase())>=0)return true}}catch(e){}return false}
- var CSS='#novaOrb{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:2147483000;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;'+
+ var CSS='#novaOrb{position:fixed;left:18px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:2147483000;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;'+
   'background:radial-gradient(circle at 35% 30%,#a14fd8,#6B1F99 55%,#3d0a5c);box-shadow:0 0 20px rgba(107,31,153,.9),0 0 44px rgba(107,31,153,.45);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}'+
   '#novaOrb::before,#novaOrb::after{content:"";position:absolute;border-radius:50%;pointer-events:none}'+
   '#novaOrb::before{inset:-6px;border:2px solid transparent;border-top-color:#F37021;border-bottom-color:#3DBE29;animation:novaSpin 2.6s linear infinite}'+
