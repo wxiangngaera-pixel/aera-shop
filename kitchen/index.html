@@ -1187,9 +1187,10 @@ function back(key,obj){if(!d||!d.back)return;var j=b64e(obj);setTimeout(function
    else if(tp==='checkbox')f.value=el.checked;else if(tp==='date'){f.value=el.textContent.trim();var m=/calOpen\('([^']*)','([^']*)','([^']*)','([^']*)'\)/.exec(el.getAttribute('onclick')||'');if(m){f.cal={fn:m[3],arg:m[4]}}}else f.value=el.value;
    if(tp==='checkbox'&&/ACX\.sel|dkUser|ingTick/.test(el.getAttribute('onchange')||''))return;out.push(f)});return out}
  function buttons(){var out=[],seen={};[].forEach.call(document.querySelectorAll('main button,body>div button,main [onclick].btn'),function(b){if(!vis(b))return;var t=b.textContent.replace(/\s+/g,' ').trim();if(!t||/^calOpen/.test(b.getAttribute('onclick')||''))return;
-   seen[t]=(seen[t]||0)+1;out.push({key:t+'|'+seen[t],text:t,el:b})});return out}
+   seen[t]=(seen[t]||0)+1;var row=b.closest('tr,li,.card,.ocard,.row')||b.parentElement,rt=row?(row.innerText||'').replace(/\s+/g,' ').trim():'',on=(rt.match(/\b(AERA|AK|ORD)-[\w-]+/)||[])[0]||'';
+   out.push({key:t+'|'+seen[t],text:t,ctx:on||rt.slice(0,50),el:b})});return out}
  function readForm(){var F=fields(),B=buttons();return{ok:true,page:location.hash,fields:F.slice(0,60).map(function(f,i){var o={f:i,label:f.label,type:f.type,value:f.value};if(f.options)o.options=f.options;return o}),
-   buttons:B.slice(0,60).map(function(b,i){return{b:i,text:b.text.slice(0,40),opens_only:OPENERS.test(b.text)}})}}
+   buttons:B.slice(0,80).map(function(b,i){var o={b:i,text:b.text.slice(0,40),opens_only:OPENERS.test(b.text)};if(b.ctx&&b.ctx!==b.text)o.for=b.ctx;return o})}}
  function fByKey(k){var x=null;fields().forEach(function(f){if(f.key===k)x=f});return x}
  function bByKey(k){var x=null;buttons().forEach(function(b){if(b.key===k)x=b});return x}
  function pressOpener(c){var B=buttons(),b=c.b!=null?B[+c.b]:B.filter(function(x){return x.text.toLowerCase()===String(c.text||'').toLowerCase()})[0];
@@ -1211,7 +1212,7 @@ function back(key,obj){if(!d||!d.back)return;var j=b64e(obj);setTimeout(function
   [].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')});
   plan.forEach(function(p){var f=fByKey(p.key);if(f)f.el.classList.add('novaPick')});if(press){var pb=bByKey(press.key);if(pb)pb.el.classList.add('novaPick')}
   try{var first=plan.length?fByKey(plan[0].key):null;(first?first.el:bByKey(press.key).el).scrollIntoView({block:'center'})}catch(e){}
-  if(press)rows.push(['Then press','',press.text]);
+  if(press){var pbx=bByKey(press.key);rows.push(['Then press','',press.text+(pbx&&pbx.ctx&&pbx.ctx!==press.text?' · '+pbx.ctx:'')])}
   var title=(c.title?String(c.title).slice(0,80):'Fill in '+plan.length+' box'+(plan.length===1?'':'es')+(press?' and press '+press.text:''));
   P={token:tokNew(),kind:'form',title:title,rows:rows,done:c.done?String(c.done).slice(0,120):(press?press.text+' done':'Form filled'),
    go:async function(){for(var i=0;i<plan.length;i++){var f=fByKey(plan[i].key);if(!f)throw new Error('the form changed, ask Nova again');setField(f,plan[i].value);await new Promise(function(z){setTimeout(z,300)})}
