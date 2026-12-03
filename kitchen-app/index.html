@@ -946,10 +946,56 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
      r.el.checked=want;r.el.dispatchEvent(new Event('change',{bubbles:true}));if(r.el.getAttribute('onclick')&&!r.el.getAttribute('onchange'))r.el.dispatchEvent(new Event('click'));await new Promise(function(z){setTimeout(z,120)})}
      [].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')});if(miss===keys.length)throw new Error('the page changed, ask Nova again')}};
   bar();return{ok:true,pending:true,token:P.token,summary:P.title+' : '+pick.slice(0,4).map(function(r){return r.text.slice(0,40)}).join(' / ')+(n>4?' …':'')}}
+ /* Step 4 ( 3rd Dec 2026 ) : forms. Nova reads the form that is open ( Expenses, Operating Expenses, Supplier Invoices, Mark Paid,
+    Stock Count, Wastage ... ), PREPARES what to type / pick and which button to press ( the fields glow ), and on Confirm fills them in
+    the Console's own way and presses the button. Only harmless "open" buttons ( + Add Invoice, Mark Paid, Edit, View ) are pressed without a Confirm. */
+ var OPENERS=/^(\+\s*add invoice|\+\s*add expense|mark paid|edit|view all entries|show [\w ]+|hide|daily|weekly|monthly|open)$/i;
+ function vis(el){if(!el||!el.offsetParent&&getComputedStyle(el).position!=='fixed')return false;if(el.closest('#novaSheet,#novaBar,#novaOrb,aside,.side,header'))return false;if(el.id==='gsQ')return false;return true}
+ function labelOf(el){var t=el.getAttribute('aria-label')||'';if(!t){var p=el.closest('label');if(p)t=p.textContent}
+  if(!t){var n=el;for(var up=0;up<4&&n&&!t;up++){n=n.parentElement;if(!n)break;var l=n.querySelector('label,.lb,.lbl');if(l&&!l.contains(el))t=l.textContent}}
+  if(!t)t=el.placeholder||el.name||'';return String(t).replace(/\s+/g,' ').trim().slice(0,50)}
+ function fields(){var out=[],seen={};[].forEach.call(document.querySelectorAll('main input,main select,main textarea,body>div input,body>div select,body>div textarea,main button[onclick^="calOpen"],body>div button[onclick^="calOpen"]'),function(el){
+   if(!vis(el))return;var tp=el.tagName==='BUTTON'?'date':el.tagName==='SELECT'?'select':el.tagName==='TEXTAREA'?'text':(el.type||'text');if(/^(file|hidden|search|submit|button)$/.test(tp))return;
+   var lb=labelOf(el),k=lb+'|'+tp;seen[k]=(seen[k]||0)+1;var f={key:k+'|'+seen[k],label:lb,type:tp,el:el};
+   if(tp==='select'){f.value=el.value;f.options=[].map.call(el.options,function(o){return o.value===o.text?o.value:o.value+' = '+o.text.trim()}).slice(0,40)}
+   else if(tp==='checkbox')f.value=el.checked;else if(tp==='date'){f.value=el.textContent.trim();var m=/calOpen\('([^']*)','([^']*)','([^']*)','([^']*)'\)/.exec(el.getAttribute('onclick')||'');if(m){f.cal={fn:m[3],arg:m[4]}}}else f.value=el.value;
+   if(tp==='checkbox'&&/ACX\.sel|dkUser|ingTick/.test(el.getAttribute('onchange')||''))return;out.push(f)});return out}
+ function buttons(){var out=[],seen={};[].forEach.call(document.querySelectorAll('main button,body>div button,main [onclick].btn'),function(b){if(!vis(b))return;var t=b.textContent.replace(/\s+/g,' ').trim();if(!t||/^calOpen/.test(b.getAttribute('onclick')||''))return;
+   seen[t]=(seen[t]||0)+1;out.push({key:t+'|'+seen[t],text:t,el:b})});return out}
+ function readForm(){var F=fields(),B=buttons();return{ok:true,page:location.hash,fields:F.slice(0,60).map(function(f,i){var o={f:i,label:f.label,type:f.type,value:f.value};if(f.options)o.options=f.options;return o}),
+   buttons:B.slice(0,60).map(function(b,i){return{b:i,text:b.text.slice(0,40),opens_only:OPENERS.test(b.text)}})}}
+ function fByKey(k){var x=null;fields().forEach(function(f){if(f.key===k)x=f});return x}
+ function bByKey(k){var x=null;buttons().forEach(function(b){if(b.key===k)x=b});return x}
+ function pressOpener(c){var B=buttons(),b=c.b!=null?B[+c.b]:B.filter(function(x){return x.text.toLowerCase()===String(c.text||'').toLowerCase()})[0];
+  if(!b)throw new Error('No such button');if(!OPENERS.test(b.text))throw new Error('"'+b.text+'" saves or changes something: use prepare_form with press, so Boss can confirm');
+  b.el.click();return{ok:true,pressed:b.text,note:'read_form again to see what opened'}}
+ function setField(f,v){var el=f.el;
+  if(f.type==='date'){if(!f.cal||typeof window[f.cal.fn]!=='function')throw new Error('cannot set the date '+f.label);window[f.cal.fn](f.cal.arg,v);return}
+  if(f.type==='checkbox'){var on=v===true||v==='true'||v==='yes';if(el.checked!==on){el.checked=on;el.dispatchEvent(new Event('change',{bubbles:true}))}return}
+  if(f.type==='select'){var opt=[].filter.call(el.options,function(o){return o.value===String(v)||o.text.trim().toLowerCase()===String(v).toLowerCase()})[0];if(!opt)throw new Error('"'+v+'" is not a choice for '+f.label);el.value=opt.value;el.dispatchEvent(new Event('change',{bubbles:true}));return}
+  var proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,String(v));
+  el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+ function prepForm(c){var F=fields(),B=buttons(),plan=[],rows=[];
+  (c.fields||[]).forEach(function(x){var f=F[+x.f];if(!f)throw new Error('No field number '+x.f+' ( read_form again )');
+   if(f.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(String(x.value)))throw new Error('dates are YYYY-MM-DD');
+   if(f.type==='select'&&![].some.call(f.el.options,function(o){return o.value===String(x.value)||o.text.trim().toLowerCase()===String(x.value).toLowerCase()}))throw new Error('"'+x.value+'" is not a choice for '+f.label);
+   plan.push({key:f.key,value:x.value});rows.push([f.label||f.type,String(f.value===''||f.value==null?'–':f.value).slice(0,40),f.type==='date'?nice(String(x.value)):String(x.value).slice(0,50)])});
+  var press=null;if(c.press!=null&&c.press!==''){var b=typeof c.press==='number'||/^\d+$/.test(String(c.press))?B[+c.press]:B.filter(function(y){return y.text.toLowerCase()===String(c.press).toLowerCase()})[0];if(!b)throw new Error('No button "'+c.press+'"');press={key:b.key,text:b.text}}
+  if(!plan.length&&!press)throw new Error('Nothing to fill or press');
+  [].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')});
+  plan.forEach(function(p){var f=fByKey(p.key);if(f)f.el.classList.add('novaPick')});if(press){var pb=bByKey(press.key);if(pb)pb.el.classList.add('novaPick')}
+  try{var first=plan.length?fByKey(plan[0].key):null;(first?first.el:bByKey(press.key).el).scrollIntoView({block:'center'})}catch(e){}
+  if(press)rows.push(['Then press','',press.text]);
+  var title=(c.title?String(c.title).slice(0,80):'Fill in '+plan.length+' box'+(plan.length===1?'':'es')+(press?' and press '+press.text:''));
+  P={token:tokNew(),kind:'form',title:title,rows:rows,done:c.done?String(c.done).slice(0,120):(press?press.text+' done':'Form filled'),
+   go:async function(){for(var i=0;i<plan.length;i++){var f=fByKey(plan[i].key);if(!f)throw new Error('the form changed, ask Nova again');setField(f,plan[i].value);await new Promise(function(z){setTimeout(z,300)})}
+    if(press){var b=bByKey(press.key);if(!b)b=buttons().filter(function(y){return y.text===press.text})[0];if(!b)throw new Error('the "'+press.text+'" button is gone');b.el.click();await new Promise(function(z){setTimeout(z,900)})}
+    [].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')})}};
+  bar();return{ok:true,pending:true,token:P.token,summary:title+' : '+rows.map(function(r){return r[0]+' '+r[2]}).join(', ')}}
  async function onMsg(e){if(e.origin!==NOVA_ORIGIN||!e.data||!e.data.novaCmd)return;var c=e.data.novaCmd,r=null;
-  if(!/^(prepare_status|prepare_delivery|prepare_notes|list_ticks|prepare_ticks|confirm|cancel|pending)$/.test(c.kind))return;
+  if(!/^(prepare_status|prepare_delivery|prepare_notes|list_ticks|prepare_ticks|read_form|prepare_form|press_button|confirm|cancel|pending)$/.test(c.kind))return;
   try{if(!boss())r={ok:false,error:'Boss is not signed in to the Console here'};
-   else if(c.kind==='prepare_status')r=prepStatus(c);else if(c.kind==='prepare_delivery')r=prepDelivery(c);else if(c.kind==='prepare_notes')r=prepNotes(c);else if(c.kind==='list_ticks')r=listTicks();else if(c.kind==='prepare_ticks')r=prepTicks(c);
+   else if(c.kind==='prepare_status')r=prepStatus(c);else if(c.kind==='prepare_delivery')r=prepDelivery(c);else if(c.kind==='prepare_notes')r=prepNotes(c);else if(c.kind==='list_ticks')r=listTicks();else if(c.kind==='prepare_ticks')r=prepTicks(c);else if(c.kind==='read_form')r=readForm();else if(c.kind==='prepare_form')r=prepForm(c);else if(c.kind==='press_button')r=pressOpener(c);
    else if(c.kind==='confirm')r=await run(c.token,'voice');else if(c.kind==='cancel')r=cancel();else r={ok:true,pending:!!P,token:P&&P.token,summary:P&&P.title}}
   catch(err){r={ok:false,error:String(err&&err.message||err)}}
   try{e.source.postMessage({novaRes:{id:c.id,res:r}},NOVA_ORIGIN)}catch(err){}}
