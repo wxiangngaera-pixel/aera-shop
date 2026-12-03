@@ -956,7 +956,10 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
   if(!t)t=el.placeholder||el.name||'';t=String(t).replace(/\s+/g,' ').trim();
   /* Stock Count and other lists : a box with no real label takes its row's name ( e.g. the ingredient ) */
   if(!t||/^[\d\s\u2014\u2013.,-]*$/.test(t)){var row=el.closest('tr,li,.row,.srow,.card,.it')||el.parentElement&&el.parentElement.parentElement;if(row){var lines=(row.innerText||'').split('\n').map(function(x){return x.trim()}).filter(function(x){return x&&!/^[\d\s\u2014\u2013.,-]*$/.test(x)});if(lines.length)t=lines[0]+(lines[1]&&lines[1].length<25?' \u00b7 '+lines[1]:'')}}
-  return t.slice(0,60)}
+  /* in a table, add the column name ( PAR / Counted ... ) and the unit next to the box ( g, pcs ) */
+  var td=el.closest('td');if(td){var tb=td.closest('table'),th=tb&&tb.querySelectorAll('thead th')[td.cellIndex];var col=th?th.textContent.replace(/\s+/g,' ').trim():'';
+   var unit=(el.parentElement&&el.parentElement.innerText||'').replace(/\s+/g,' ').trim();if(col&&t.indexOf(col)<0)t+=' \u00b7 '+col;if(unit&&unit.length<8)t+=' ( '+unit+' )'}
+  return t.slice(0,70)}
  function fields(){var out=[],seen={};[].forEach.call(document.querySelectorAll('main input,main select,main textarea,body>div input,body>div select,body>div textarea,main button[onclick^="calOpen"],body>div button[onclick^="calOpen"]'),function(el){
    if(!vis(el))return;var tp=el.tagName==='BUTTON'?'date':el.tagName==='SELECT'?'select':el.tagName==='TEXTAREA'?'text':(el.type||'text');if(/^(file|hidden|search|submit|button)$/.test(tp))return;
    var lb=labelOf(el),k=lb+'|'+tp;seen[k]=(seen[k]||0)+1;var f={key:k+'|'+seen[k],label:lb,type:tp,el:el};
