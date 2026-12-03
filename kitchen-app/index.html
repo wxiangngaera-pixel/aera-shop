@@ -953,7 +953,10 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
  function vis(el){if(!el||!el.offsetParent&&getComputedStyle(el).position!=='fixed')return false;if(el.closest('#novaSheet,#novaBar,#novaOrb,aside,.side,header'))return false;if(el.id==='gsQ')return false;return true}
  function labelOf(el){var t=el.getAttribute('aria-label')||'';if(!t){var p=el.closest('label');if(p)t=p.textContent}
   if(!t){var n=el;for(var up=0;up<4&&n&&!t;up++){n=n.parentElement;if(!n)break;var l=n.querySelector('label,.lb,.lbl');if(l&&!l.contains(el))t=l.textContent}}
-  if(!t)t=el.placeholder||el.name||'';return String(t).replace(/\s+/g,' ').trim().slice(0,50)}
+  if(!t)t=el.placeholder||el.name||'';t=String(t).replace(/\s+/g,' ').trim();
+  /* Stock Count and other lists : a box with no real label takes its row's name ( e.g. the ingredient ) */
+  if(!t||/^[\d\s\u2014\u2013.,-]*$/.test(t)){var row=el.closest('tr,li,.row,.srow,.card,.it')||el.parentElement&&el.parentElement.parentElement;if(row){var lines=(row.innerText||'').split('\n').map(function(x){return x.trim()}).filter(function(x){return x&&!/^[\d\s\u2014\u2013.,-]*$/.test(x)});if(lines.length)t=lines[0]+(lines[1]&&lines[1].length<25?' \u00b7 '+lines[1]:'')}}
+  return t.slice(0,60)}
  function fields(){var out=[],seen={};[].forEach.call(document.querySelectorAll('main input,main select,main textarea,body>div input,body>div select,body>div textarea,main button[onclick^="calOpen"],body>div button[onclick^="calOpen"]'),function(el){
    if(!vis(el))return;var tp=el.tagName==='BUTTON'?'date':el.tagName==='SELECT'?'select':el.tagName==='TEXTAREA'?'text':(el.type||'text');if(/^(file|hidden|search|submit|button)$/.test(tp))return;
    var lb=labelOf(el),k=lb+'|'+tp;seen[k]=(seen[k]||0)+1;var f={key:k+'|'+seen[k],label:lb,type:tp,el:el};
