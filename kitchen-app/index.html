@@ -870,7 +870,7 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
   '#novaBar .t{font-weight:600;margin-bottom:4px}#novaBar .r{color:#cbb6e0;font-size:13px}#novaBar .r b{color:#3DBE29;font-weight:600}#novaBar .r s{color:#9a8aa8}'+
   '#novaBar .b{display:flex;gap:8px;margin-top:10px}#novaBar button{flex:1;min-height:46px;border-radius:12px;font:600 15px system-ui,sans-serif;cursor:pointer}'+
   '#novaBar .ok{background:#3DBE29;color:#0b1a07;border:0;box-shadow:0 0 16px rgba(61,190,41,.6)}#novaBar .no{background:transparent;color:#F37021;border:1px solid #F37021}'+
-  '#novaBar .m{font-size:12.5px;margin-top:6px;min-height:1em;color:#F37021}#kcEdDlv.novafill{align-items:flex-end!important;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)!important}#kcEdDlv.novafill>div{box-shadow:0 0 0 3px #6B1F99,0 0 40px rgba(107,31,153,.8)!important}';
+  '#novaBar .m{font-size:12.5px;margin-top:6px;min-height:1em;color:#F37021}.novaPick{outline:3px solid #6B1F99!important;outline-offset:2px;box-shadow:0 0 18px rgba(107,31,153,.75)!important;background:rgba(107,31,153,.12)!important}#kcEdDlv.novafill{align-items:flex-end!important;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)!important}#kcEdDlv.novafill>div{box-shadow:0 0 0 3px #6B1F99,0 0 40px rgba(107,31,153,.8)!important}';
  function bar(){if(!P)return drop();if(!document.body)return;
   if(!document.getElementById('novaBarCss')){var st=document.createElement('style');st.id='novaBarCss';st.textContent=CSS;document.head.appendChild(st)}
   var b=document.getElementById('novaBar');if(b&&b.dataset.tok===P.token)return;if(b)b.remove();
@@ -879,10 +879,17 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
    '<div class="b"><button type="button" class="no">Cancel</button><button type="button" class="ok">Confirm</button></div><div class="m"></div>';
   b.querySelector('.ok').onclick=function(){run(P.token,'tap')};b.querySelector('.no').onclick=function(){cancel()};document.body.appendChild(b)}
  function drop(){var b=document.getElementById('novaBar');if(b)b.remove()}
- function cancel(){if(P&&P.kind==='delivery'){var w=document.getElementById('kcEdDlv');if(w)w.remove()}P=null;drop();return{ok:true,cancelled:true}}
+ function cancel(){if(P&&P.kind==='delivery'){var w=document.getElementById('kcEdDlv');if(w)w.remove()}[].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')});P=null;drop();return{ok:true,cancelled:true}}
  function say(m){var b=document.getElementById('novaBar');if(b)b.querySelector('.m').textContent=m}
+ /* 3rd Dec 2026 ( Peter ) : "each time Nova completes a task, show me the proof in photos" : after every confirmed change, a picture of the
+    Console screen ( Nova's own panel, bar and orb left out ) goes to Nova's chat. */
+ var h2cP=null;function h2c(){return h2cP||(h2cP=new Promise(function(res,rej){if(window.html2canvas)return res(window.html2canvas);var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';sc.onload=function(){res(window.html2canvas)};sc.onerror=function(){h2cP=null;rej(new Error('no html2canvas'))};document.head.appendChild(sc)}))}
+ async function proof(done){try{await new Promise(function(r){setTimeout(r,1200)});var H=await h2c();
+   var cv=await H(document.body,{x:scrollX,y:scrollY,width:innerWidth,height:innerHeight,windowWidth:innerWidth,windowHeight:innerHeight,scale:Math.min(2,900/innerWidth),useCORS:true,logging:false,
+    ignoreElements:function(el){return el.id==='novaSheet'||el.id==='novaOrb'||el.id==='novaBar'}});
+   var img=cv.toDataURL('image/jpeg',0.72),f=document.querySelector('#novaSheet iframe');if(f&&f.contentWindow)f.contentWindow.postMessage({novaProof:{done:done,img:img,at:new Date().toISOString(),page:location.hash}},NOVA_ORIGIN)}catch(e){try{toast('Nova : could not take the proof photo',1)}catch(x){}}}
  async function run(tok,how){if(!P||P.token!==tok)return{ok:false,error:'Nothing is waiting, or it was already done'};var p=P;
-  try{say('Saving…');await p.go();P=null;drop();try{toast('Nova · '+p.done)}catch(e){}return{ok:true,done:p.done,how:how}}
+  try{say('Saving…');await p.go();P=null;drop();try{toast('Nova · '+p.done)}catch(e){}proof(p.done);return{ok:true,done:p.done,how:how,proof:'a photo of the screen is on its way to the chat'}}
   catch(e){say('Not saved : '+(e&&e.message||e));return{ok:false,error:String(e&&e.message||e)}}}
  function order(id){var S0=window.S;var o=S0&&S0.ord&&S0.ord[id];if(!o)throw new Error('No order with that id');return o}
  function tokNew(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -902,7 +909,7 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
   setTimeout(function(){try{kcEditDelivery(id);var w=document.getElementById('kcEdDlv');if(!w)return;w.classList.add('novafill');
    var F=document.getElementById('edF'),D=document.getElementById('edD'),Sl=document.getElementById('edS'),A=document.getElementById('edA');
    F.value=nf.type;F.dispatchEvent(new Event('change'));D.value=nf.date;Sl.value=nf.slot;if(A)A.value=nf.address;
-   var g=document.getElementById('edGo');if(g){var o0=g.onclick;g.onclick=function(ev){P=null;drop();return o0&&o0.call(this,ev)}}}catch(e){}},700);
+   var g=document.getElementById('edGo');if(g){var o0=g.onclick;g.onclick=function(ev){var dn=(P&&P.done)||'Delivery updated';P=null;drop();var rr=o0&&o0.call(this,ev);Promise.resolve(rr).then(function(){if(!document.getElementById('kcEdDlv'))proof(dn)});return rr}}}catch(e){}},700);
   P={token:tokNew(),kind:'delivery',title:(o.orderNo||'Order')+' · '+((o.customer||{}).name||''),rows:rows,done:(o.orderNo||'Order')+' delivery updated',
    go:async function(){var w=document.getElementById('kcEdDlv');if(!w){kcEditDelivery(id);w=document.getElementById('kcEdDlv')}
     document.getElementById('edF').value=nf.type;document.getElementById('edD').value=nf.date;document.getElementById('edS').value=nf.slot;var A=document.getElementById('edA');if(A)A.value=nf.address;
@@ -914,10 +921,31 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
   P={token:tokNew(),kind:'notes',title:(o.orderNo||'Order')+' · '+((o.customer||{}).name||''),rows:[['Notes',old.slice(0,60)||'–',nn.slice(-80)]],done:(o.orderNo||'Order')+' notes saved',
    go:async function(){await DB.doc('orders/'+id).update({notes:nn,updatedAt:new Date().toISOString()})}};
   bar();return{ok:true,pending:true,token:P.token,summary:P.title+' : notes → '+nn.slice(-120)}}
+ /* Step 3 ( 3rd Dec 2026 ) : ticks. Nova lists the tick boxes on the page that is open ( Kitchen Docket prep items, Cook & Pack boxes,
+    Prep Progress ... ), PREPARES which ones to tick or untick ( they glow purple ), and on Confirm taps them the Console's own way. */
+ function tickRows(){var out=[];[].forEach.call(document.querySelectorAll('main input[type=checkbox]'),function(c){var on=c.getAttribute('onchange')||c.getAttribute('onclick')||'';
+   if(!on||/dkUser|dkUsersAll|dkPick|ingTick|supTick/.test(on))return;var r=c.closest('tr,li,label')||c.parentElement;var t=(r&&r.innerText||'').replace(/Why incomplete\?[\s\S]*?(\d+\s*g)/,'$1').replace(/\s+/g,' ').trim();
+   out.push({key:on,checked:c.checked,text:t.slice(0,140),all:/TickEverything|TickAll/.test(on),el:c})});return out}
+ function listTicks(){var rows=tickRows();return{ok:true,page:location.hash,count:rows.length,ticked:rows.filter(function(r){return r.checked}).length,
+   items:rows.slice(0,150).map(function(r,i){return{i:i,ticked:r.checked,all:r.all,text:r.text}})}}
+ function byKey(k){var x=null;tickRows().forEach(function(r){if(r.key===k)x=r});return x}
+ function prepTicks(c){var rows=tickRows(),want=c.tick!==false,pick=[];
+  (c.items||[]).forEach(function(i){var r=rows[+i];if(r&&r.checked!==want)pick.push(r)});
+  if(!pick.length&&c.match){var m=String(c.match).toLowerCase();rows.forEach(function(r){if(!r.all&&r.checked!==want&&r.text.toLowerCase().indexOf(m)>=0)pick.push(r)})}
+  if(!pick.length)throw new Error('Nothing to '+(want?'tick':'untick')+' there ( check the item numbers from list_ticks )');
+  [].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')});
+  pick.forEach(function(r){var row=r.el.closest('tr,li,label')||r.el.parentElement;if(row)row.classList.add('novaPick')});try{(pick[0].el.closest('tr,li,label')||pick[0].el).scrollIntoView({block:'center'})}catch(e){}
+  var keys=pick.map(function(r){return r.key}),n=pick.length,word=want?'Tick':'Untick';
+  P={token:tokNew(),kind:'ticks',title:word+' '+n+' item'+(n>1?'s':'')+' · '+(location.hash.replace('#','')||'this page'),
+   rows:pick.slice(0,5).map(function(r){return[r.text.slice(0,50),want?'☐':'☑',want?'☑':'☐']}).concat(n>5?[['… and '+(n-5)+' more','','']]:[]),
+   done:word+'ed '+n+' item'+(n>1?'s':''),go:async function(){var miss=0;for(var i=0;i<keys.length;i++){var r=byKey(keys[i]);if(!r){miss++;continue}if(r.el.checked===want)continue;
+     r.el.checked=want;r.el.dispatchEvent(new Event('change',{bubbles:true}));if(r.el.getAttribute('onclick')&&!r.el.getAttribute('onchange'))r.el.dispatchEvent(new Event('click'));await new Promise(function(z){setTimeout(z,120)})}
+     [].forEach.call(document.querySelectorAll('.novaPick'),function(e){e.classList.remove('novaPick')});if(miss===keys.length)throw new Error('the page changed, ask Nova again')}};
+  bar();return{ok:true,pending:true,token:P.token,summary:P.title+' : '+pick.slice(0,4).map(function(r){return r.text.slice(0,40)}).join(' / ')+(n>4?' …':'')}}
  async function onMsg(e){if(e.origin!==NOVA_ORIGIN||!e.data||!e.data.novaCmd)return;var c=e.data.novaCmd,r=null;
-  if(!/^(prepare_status|prepare_delivery|prepare_notes|confirm|cancel|pending)$/.test(c.kind))return;
+  if(!/^(prepare_status|prepare_delivery|prepare_notes|list_ticks|prepare_ticks|confirm|cancel|pending)$/.test(c.kind))return;
   try{if(!boss())r={ok:false,error:'Boss is not signed in to the Console here'};
-   else if(c.kind==='prepare_status')r=prepStatus(c);else if(c.kind==='prepare_delivery')r=prepDelivery(c);else if(c.kind==='prepare_notes')r=prepNotes(c);
+   else if(c.kind==='prepare_status')r=prepStatus(c);else if(c.kind==='prepare_delivery')r=prepDelivery(c);else if(c.kind==='prepare_notes')r=prepNotes(c);else if(c.kind==='list_ticks')r=listTicks();else if(c.kind==='prepare_ticks')r=prepTicks(c);
    else if(c.kind==='confirm')r=await run(c.token,'voice');else if(c.kind==='cancel')r=cancel();else r={ok:true,pending:!!P,token:P&&P.token,summary:P&&P.title}}
   catch(err){r={ok:false,error:String(err&&err.message||err)}}
   try{e.source.postMessage({novaRes:{id:c.id,res:r}},NOVA_ORIGIN)}catch(err){}}
