@@ -844,10 +844,84 @@ window.__kcSendBuild=build;setInterval(paint,500)})();</script><script id="kc-no
     else if(c.kind==='find_order')r=findOrder(c.query);
     else if(c.kind==='open_order')r=openOrder(c.order_id);
     else if(c.kind==='read_screen')r=readScreen();
-    else r={ok:false,error:'Nova can only look and move in the Console for now'}}catch(err){r={ok:false,error:String(err&&err.message||err)}}
+    else return}catch(err){r={ok:false,error:String(err&&err.message||err)}}
    try{e.source.postMessage({novaRes:{id:c.id,res:r}},NOVA_ORIGIN)}catch(err){}}
  // the Console rewrites the page when it loads, which drops listeners : keep it attached ( the same function is only ever added once )
  addEventListener('message',onMsg);setInterval(function(){addEventListener('message',onMsg)},1500);
+})();
+</script>
+<script id="kc-nova-hands2">
+/* Peter 3rd Dec 2026 : Nova's hands in the Console, step 2 : Order changes, each one waits for Boss's Confirm.
+   Nova PREPARES a change ( status / delivery date, slot, address, Delivery or Pick-Up / notes ). A Nova bar shows exactly what will change,
+   and for delivery changes the Console's own Edit Delivery window opens already filled in. Nothing is saved until Boss taps Confirm
+   ( or the Console's own Save ), or says "confirm" to Nova. Cancel throws it away. Uses the Console's own save steps. */
+(function(){
+ var NOVA_ORIGIN='https://wxiangngaera-pixel.github.io',BOSS=['wxiangngaera@gmail.com','wxiangng@hotmail.com'],P=null;
+ function boss(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^(aera-kitchen-auth|sb-swpprjvubgcdsojapaad-auth-token)/.test(k))continue;
+   var v=JSON.parse(localStorage.getItem(k)||'null'),u=v&&(v.user||(v.currentSession&&v.currentSession.user));if(u&&BOSS.indexOf(String(u.email||'').toLowerCase())>=0)return true}}catch(e){}return false}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ function nice(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return d||'–';var n=+m[3],s=(n%10===1&&n!==11)?'st':(n%10===2&&n!==12)?'nd':(n%10===3&&n!==13)?'rd':'th';return n+s+' '+MON[+m[2]-1]+' '+m[1]}
+ function sName(s){try{return statusName(s)}catch(e){return s}}
+ var CSS='#novaBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 160px);z-index:2147483002;width:min(94vw,520px);box-sizing:border-box;'+
+  'background:linear-gradient(135deg,rgba(20,8,32,.97),rgba(42,15,61,.97));border:1px solid #F37021;border-radius:18px;padding:14px 14px 12px;color:#fff;font:14px/1.45 system-ui,sans-serif;'+
+  'box-shadow:0 0 24px rgba(243,112,33,.45),0 0 60px rgba(107,31,153,.5)}'+
+  '#novaBar .k{font:800 11px Orbitron,"Space Grotesk",system-ui,sans-serif;letter-spacing:3px;color:#F37021;margin-bottom:6px}'+
+  '#novaBar .t{font-weight:600;margin-bottom:4px}#novaBar .r{color:#cbb6e0;font-size:13px}#novaBar .r b{color:#3DBE29;font-weight:600}#novaBar .r s{color:#9a8aa8}'+
+  '#novaBar .b{display:flex;gap:8px;margin-top:10px}#novaBar button{flex:1;min-height:46px;border-radius:12px;font:600 15px system-ui,sans-serif;cursor:pointer}'+
+  '#novaBar .ok{background:#3DBE29;color:#0b1a07;border:0;box-shadow:0 0 16px rgba(61,190,41,.6)}#novaBar .no{background:transparent;color:#F37021;border:1px solid #F37021}'+
+  '#novaBar .m{font-size:12.5px;margin-top:6px;min-height:1em;color:#F37021}#kcEdDlv.novafill>div{box-shadow:0 0 0 3px #6B1F99,0 0 40px rgba(107,31,153,.8)!important}';
+ function bar(){if(!P)return drop();if(!document.body)return;
+  if(!document.getElementById('novaBarCss')){var st=document.createElement('style');st.id='novaBarCss';st.textContent=CSS;document.head.appendChild(st)}
+  var b=document.getElementById('novaBar');if(b&&b.dataset.tok===P.token)return;if(b)b.remove();
+  b=document.createElement('div');b.id='novaBar';b.dataset.tok=P.token;
+  b.innerHTML='<div class="k">NOVA · WAITING FOR YOUR CONFIRM</div><div class="t">'+esc(P.title)+'</div>'+P.rows.map(function(r){return '<div class="r">'+esc(r[0])+' : <s>'+esc(r[1])+'</s> → <b>'+esc(r[2])+'</b></div>'}).join('')+
+   '<div class="b"><button type="button" class="no">Cancel</button><button type="button" class="ok">Confirm</button></div><div class="m"></div>';
+  b.querySelector('.ok').onclick=function(){run(P.token,'tap')};b.querySelector('.no').onclick=function(){cancel()};document.body.appendChild(b)}
+ function drop(){var b=document.getElementById('novaBar');if(b)b.remove()}
+ function cancel(){if(P&&P.kind==='delivery'){var w=document.getElementById('kcEdDlv');if(w)w.remove()}P=null;drop();return{ok:true,cancelled:true}}
+ function say(m){var b=document.getElementById('novaBar');if(b)b.querySelector('.m').textContent=m}
+ async function run(tok,how){if(!P||P.token!==tok)return{ok:false,error:'Nothing is waiting, or it was already done'};var p=P;
+  try{say('Saving…');await p.go();P=null;drop();try{toast('Nova · '+p.done)}catch(e){}return{ok:true,done:p.done,how:how}}
+  catch(e){say('Not saved : '+(e&&e.message||e));return{ok:false,error:String(e&&e.message||e)}}}
+ function order(id){var S0=window.S;var o=S0&&S0.ord&&S0.ord[id];if(!o)throw new Error('No order with that id');return o}
+ function tokNew(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+ function prepStatus(c){var o=order(c.order_id),st=String(c.status||'').toLowerCase().replace(/\s+/g,'_'),ok=(window.STATUS||[]).map(function(x){return x[0]});
+  if(ok.indexOf(st)<0)throw new Error('Status must be one of: '+ok.join(', '));if((o.status||'new')===st)throw new Error('It is already '+sName(st));
+  var id=c.order_id;P={token:tokNew(),kind:'status',title:(o.orderNo||'Order')+' · '+((o.customer||{}).name||''),rows:[['Status',sName(o.status||'new'),sName(st)]],
+   done:(o.orderNo||'Order')+' is now '+sName(st),go:async function(){var sel={value:st,className:''};await ordQuickStatus(id,sel);if((S.ord[id]||{}).status!==st&&sel.value!==st)throw new Error('the Console did not take it')}};
+  try{location.hash='#orders/'+encodeURIComponent(id)}catch(e){}bar();return{ok:true,pending:true,token:P.token,summary:P.title+' : status '+sName(o.status||'new')+' → '+sName(st)}}
+ function prepDelivery(c){var id=c.order_id,o=order(id),f=o.fulfil||{},nf={type:c.type||f.type||'delivery',date:c.date||f.date||'',slot:c.slot||f.slot||'',address:c.address!=null?c.address:(f.address||'')};
+  if(c.date&&!/^\d{4}-\d{2}-\d{2}$/.test(c.date))throw new Error('date must be YYYY-MM-DD');
+  if(c.slot&&window.ORD_SLOTS&&ORD_SLOTS.indexOf(c.slot)<0)throw new Error('slot must be one of: '+ORD_SLOTS.join(', '));
+  var rows=[];if(nf.type!==(f.type||'delivery'))rows.push(['Fulfilment',f.type==='pickup'?'Self Pick-Up':'Delivery',nf.type==='pickup'?'Self Pick-Up':'Delivery']);
+  if(nf.date!==(f.date||''))rows.push(['Date',nice(f.date),nice(nf.date)]);if(nf.slot!==(f.slot||''))rows.push(['Time Slot',f.slot||'–',nf.slot]);
+  if(nf.type!=='pickup'&&nf.address!==(f.address||''))rows.push(['Address',String(f.address||'–').slice(0,60),String(nf.address).slice(0,60)]);
+  if(!rows.length)throw new Error('Nothing would change');
+  try{location.hash='#orders/'+encodeURIComponent(id)}catch(e){}
+  setTimeout(function(){try{kcEditDelivery(id);var w=document.getElementById('kcEdDlv');if(!w)return;w.classList.add('novafill');
+   var F=document.getElementById('edF'),D=document.getElementById('edD'),Sl=document.getElementById('edS'),A=document.getElementById('edA');
+   F.value=nf.type;F.dispatchEvent(new Event('change'));D.value=nf.date;Sl.value=nf.slot;if(A)A.value=nf.address;
+   var g=document.getElementById('edGo');if(g){var o0=g.onclick;g.onclick=function(ev){P=null;drop();return o0&&o0.call(this,ev)}}}catch(e){}},700);
+  P={token:tokNew(),kind:'delivery',title:(o.orderNo||'Order')+' · '+((o.customer||{}).name||''),rows:rows,done:(o.orderNo||'Order')+' delivery updated',
+   go:async function(){var w=document.getElementById('kcEdDlv');if(!w){kcEditDelivery(id);w=document.getElementById('kcEdDlv')}
+    document.getElementById('edF').value=nf.type;document.getElementById('edD').value=nf.date;document.getElementById('edS').value=nf.slot;var A=document.getElementById('edA');if(A)A.value=nf.address;
+    await kcEditDeliverySave(id);var m=document.getElementById('edMsg');if(document.getElementById('kcEdDlv')&&m&&m.textContent)throw new Error(m.textContent)}};
+  bar();return{ok:true,pending:true,token:P.token,summary:P.title+' : '+rows.map(function(r){return r[0]+' '+r[1]+' → '+r[2]}).join(', ')}}
+ function prepNotes(c){var id=c.order_id,o=order(id),old=String(o.notes||''),add=String(c.notes||'').trim();if(!add)throw new Error('notes needed');
+  var nn=c.mode==='replace'?add:(old?old+'\n':'')+add;
+  try{location.hash='#orders/'+encodeURIComponent(id)}catch(e){}
+  P={token:tokNew(),kind:'notes',title:(o.orderNo||'Order')+' · '+((o.customer||{}).name||''),rows:[['Notes',old.slice(0,60)||'–',nn.slice(-80)]],done:(o.orderNo||'Order')+' notes saved',
+   go:async function(){await DB.doc('orders/'+id).update({notes:nn,updatedAt:new Date().toISOString()})}};
+  bar();return{ok:true,pending:true,token:P.token,summary:P.title+' : notes → '+nn.slice(-120)}}
+ async function onMsg(e){if(e.origin!==NOVA_ORIGIN||!e.data||!e.data.novaCmd)return;var c=e.data.novaCmd,r=null;
+  if(!/^(prepare_status|prepare_delivery|prepare_notes|confirm|cancel|pending)$/.test(c.kind))return;
+  try{if(!boss())r={ok:false,error:'Boss is not signed in to the Console here'};
+   else if(c.kind==='prepare_status')r=prepStatus(c);else if(c.kind==='prepare_delivery')r=prepDelivery(c);else if(c.kind==='prepare_notes')r=prepNotes(c);
+   else if(c.kind==='confirm')r=await run(c.token,'voice');else if(c.kind==='cancel')r=cancel();else r={ok:true,pending:!!P,token:P&&P.token,summary:P&&P.title}}
+  catch(err){r={ok:false,error:String(err&&err.message||err)}}
+  try{e.source.postMessage({novaRes:{id:c.id,res:r}},NOVA_ORIGIN)}catch(err){}}
+ addEventListener('message',onMsg);setInterval(function(){addEventListener('message',onMsg);if(P)bar()},1500);
 })();
 </script>
 </body>
