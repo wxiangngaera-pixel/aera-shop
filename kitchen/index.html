@@ -1211,7 +1211,8 @@ function back(key,obj){if(!d||!d.back)return;var j=b64e(obj);setTimeout(function
  function prepForm(c){var F=fields(),B=buttons(),plan=[],rows=[];
   (c.fields||[]).forEach(function(x){var f=F[+x.f];if(!f)throw new Error('No field number '+x.f+' ( read_form again )');
    if(f.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(String(x.value)))throw new Error('dates are YYYY-MM-DD');
-   if(f.type==='select'&&![].some.call(f.el.options,function(o){return o.value===String(x.value)||o.text.trim().toLowerCase()===String(x.value).toLowerCase()}))throw new Error('"'+x.value+'" is not a choice for '+f.label);
+   /* a box that fills only after an earlier one ( e.g. Wastage : Amount after the Ingredient ) is checked when it is filled */
+   if(f.type==='select'&&f.el.options.length>1&&![].some.call(f.el.options,function(o){return o.value===String(x.value)||o.text.trim().toLowerCase()===String(x.value).toLowerCase()}))throw new Error('"'+x.value+'" is not a choice for '+f.label);
    plan.push({key:f.key,value:x.value});rows.push([f.label||f.type,String(f.value===''||f.value==null?'–':f.value).slice(0,40),f.type==='date'?nice(String(x.value)):String(x.value).slice(0,50)])});
   var press=null;if(c.press!=null&&c.press!==''){var b=typeof c.press==='number'||/^\d+$/.test(String(c.press))?B[+c.press]:B.filter(function(y){return y.text.toLowerCase()===String(c.press).toLowerCase()})[0];if(!b)throw new Error('No button "'+c.press+'"');press={key:b.key,text:b.text}}
   if(!plan.length&&!press)throw new Error('Nothing to fill or press');
