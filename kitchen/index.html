@@ -860,12 +860,16 @@ async function submit(d){
   got.total=Math.round((got.meals+got.pack+got.fee-got.disc-got.waive)*100)/100;
   window.saveOrder=orig;
   if(d&&d.dry){window.__novaDry=got;try{window.noState().busy=false}catch(e){}return}
+  /* Peter 3rd Dec 2026 : tag orders Nova builds, so "which orders did Nova make?" has an exact answer */
+  try{eo.createdVia='nova';eo.createdViaAt=new Date().toISOString()}catch(e){}
   return orig.apply(this,arguments)};
  try{await window.noSave()}catch(e){window.saveOrder=orig;return{err:'Save failed: '+((e&&e.message)||e)}}
  window.saveOrder=orig;
  if(!got)return{err:'The order was not saved'};
  if(d&&d.dry)return{got:got,dry:1};
  for(var k=0;k<20;k++){var hit=Object.keys(S.ord||{}).some(function(id){return S.ord[id]&&S.ord[id].orderNo===got.no});if(hit)break;await sleep(300)}
+ /* Peter 3rd Dec 2026 : mark it as built by Nova on the saved order too ( in case the save keeps only known fields ) */
+ try{var oid=Object.keys(S.ord||{}).find(function(id){return S.ord[id]&&S.ord[id].orderNo===got.no});if(oid&&S.ord[oid].createdVia!=='nova')await DB.doc('orders/'+oid).update({createdVia:'nova',createdViaAt:new Date().toISOString()})}catch(e){}
  return{got:got}}
 function stopHere(m){say(m+' — nothing saved yet, finish it here',1);try{if(typeof window.kcStepGo==='function')window.kcStepGo(5)}catch(e){}}
 
