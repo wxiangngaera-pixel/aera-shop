@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pick Your Meals · AERA Meal Prep</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16479E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<!-- 4th Dec 2026 ( Peter ) : the tap-to-pick window Nova links in WhatsApp groups. No sign-in : the link's token is the key ( meal-pick edge function ). -->
+<style>
+:root{--n:#16479E;--y:#FDB913;--fl:#3DBE29;--mg:#F37021;--ink:#14213d;--mut:#5b6478;--bg:#f4f6fb;--line:#16479E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif}
+header{background:var(--n);color:#fff;padding:12px 16px calc(14px);position:sticky;top:0;z-index:5}
+header .row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:960px;margin:0 auto}
+header img{height:30px;display:block}
+header .who{font-size:12px;opacity:.9;text-align:right}
+.hero{max-width:960px;margin:0 auto;padding:16px 16px 4px}
+.hero h1{font-size:22px;margin:0 0 4px;font-weight:800}
+.hero p{margin:0;color:var(--mut);font-size:13.5px}
+.chip{display:inline-block;margin-top:8px;background:#fff;border:1.5px solid var(--line);color:var(--n);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.tabs{display:flex;gap:8px;max-width:960px;margin:12px auto 0;padding:0 16px;position:sticky;top:54px;z-index:4;background:var(--bg);padding-bottom:8px;padding-top:6px}
+.tabs button{flex:1;border:1.5px solid var(--n);background:#fff;color:var(--n);border-radius:10px;padding:9px 6px;font:inherit;font-size:13px;font-weight:700}
+.tabs button.on{background:var(--n);color:var(--y)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;max-width:960px;margin:0 auto;padding:8px 16px 130px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card.sel{box-shadow:0 0 0 3px var(--y)}
+.ph{aspect-ratio:4/3;background:#e9edf6 center/cover no-repeat;position:relative}
+.no{position:absolute;left:8px;top:8px;background:var(--n);color:#fff;font-weight:800;font-size:12px;border-radius:7px;padding:3px 8px}
+.qbadge{position:absolute;right:8px;top:8px;background:var(--y);color:#000;font-weight:800;font-size:13px;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;padding:0 7px}
+.bd{padding:9px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nm{font-weight:700;font-size:13px;line-height:1.25;min-height:32px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tag{font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:2px 7px}
+.tag.fl{background:var(--fl)}.tag.mg{background:var(--mg)}
+.pr{font-weight:800;color:var(--n);font-size:14px}
+.step{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--n);border-radius:10px;overflow:hidden;margin-top:auto}
+.step button{width:44px;height:38px;border:0;background:var(--n);color:var(--y);font-size:22px;font-weight:800;font-family:inherit;line-height:1}
+.step button:disabled{opacity:.35}
+.step span{font-weight:800;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--n);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:6}
+.bar .in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .sum{flex:1;font-size:13px;color:var(--mut)}
+.bar .sum b{display:block;color:var(--ink);font-size:16px}
+.go{border:0;border-radius:12px;background:var(--n);color:var(--y);font:inherit;font-weight:800;font-size:15px;padding:13px 18px}
+.go:disabled{opacity:.4}
+.sheet{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.panel h2{margin:0 0 10px;font-size:18px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #e3e8f2;font-size:13.5px}
+.li b{white-space:nowrap}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:15px;padding:10px 0 4px}
+.warn{background:#fff6e0;border:1.5px solid var(--y);border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+input,textarea{width:100%;border:1.5px solid var(--n);border-radius:10px;padding:10px;font:inherit;font-size:15px}
+.row2{display:flex;gap:10px;margin-top:14px}
+.row2 .go{flex:1}
+.ghost{flex:none;border:1.5px solid var(--n);background:#fff;color:var(--n);border-radius:12px;font:inherit;font-weight:700;padding:13px 16px}
+.msg{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1.5px solid var(--n);border-radius:16px;text-align:center}
+.msg .big{font-size:46px}
+.msg h2{margin:8px 0}
+.msg p{color:var(--mut);font-size:14px}
+.err{color:#c0392b;font-size:13px;margin-top:8px;min-height:18px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.zoom img{max-width:100%;max-height:80vh;border-radius:12px}
+.zoom[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div class="row"><img id="logo" alt="AERA Meal Prep"><div class="who" id="who"></div></div></header>
+<div id="app"><div class="msg"><p>Loading the menu…</p></div></div>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+<div class="zoom" id="zoom" hidden><img id="zimg" alt=""></div>
+<script>
+(function(){
+var API='https://swpprjvubgcdsojapaad.supabase.co/functions/v1/meal-pick';
+var LOGO='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTM5IiBoZWlnaHQ9IjU5IiB2aWV3Qm94PSIwIDAgMTM5IDU5IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik02NS40MTI1IDIzLjQ3OTJDNjYuMTQ0OCAyNS41MjQxIDY2Ljg4NDUgMjcuNTU3MyA2Ny42MDcyIDI5LjU3NDdDNjguMzI1IDMxLjU3OTUgNjkuMDM4OCAzMy41NzI3IDY5Ljc3MjQgMzUuNTUyNkM2OS44MzggMzUuNzYzNSA2OS43OTA5IDM2LjAwODYgNjkuNjIzNSAzNi4yMjI4QzY5LjQ1NjIgMzYuNDM3OSA2OS4yMDY5IDM2LjU2MDQgNjguOTczOSAzNi41NTk2QzY3LjE1MjkgMzYuNTUyOSA2NS4zNDU2IDM2LjU0NjIgNjMuNTM5NiAzNi41Mzg3QzYzLjMwOCAzNi41Mzc5IDYzLjEyODQgMzYuNDIzNyA2My4wNjA4IDM2LjIyMkM2Mi45MjQyIDM1Ljg4NiA2Mi43OTkyIDM1LjU0NzYgNjIuNjczNSAzNS4yMDkxQzYyLjYyNSAzNS4yMDkxIDYyLjU4ODEgMzUuMjA5MSA2Mi41NTEyIDM1LjIwOTFDNTkuNzMxNiAzNS4xOTkxIDU2LjkyODQgMzUuMTg5OSA1NC4xMTc2IDM1LjE3OTlDNTQuMDgxNCAzNS4xNzk5IDU0LjA0NDUgMzUuMTc5OSA1NC4wMDgzIDM1LjE3OTlDNTMuNzEyNiAzNS41MTU5IDUzLjQ1MyAzNS44NTI3IDUzLjE3MDIgMzYuMTg2MUM1Mi45OTg4IDM2LjM4NjIgNTIuNzkwNCAzNi40OTg3IDUyLjU2MDMgMzYuNDk3OUM1MC43NjY2IDM2LjQ5MTIgNDguOTYzMyAzNi40ODQ2IDQ3LjE3MyAzNi40Nzc5QzQ2Ljk0MzUgMzYuNDc3MSA0Ni43NTAyIDM2LjM1MzcgNDYuNjY1NSAzNi4xMzg2QzQ2LjYxNyAzNS45MjUyIDQ2LjY2NTUgMzUuNjgwOSA0Ni44MzQ5IDM1LjQ3MjVDNDguNDI3MSAzMy41MTE5IDUwLjA0NDYgMzEuNTM1MyA1MS42NzM3IDI5LjU0NDZDNTMuMzE1IDI3LjUzODkgNTQuOTU3MSAyNS41MTQ5IDU2LjYzNiAyMy40Nzc1QzU3LjI4MzUgMjIuNjc4OSA1OC4xNTAzIDIyLjIyODggNTkuMDYwMiAyMi4yMjg4QzYwLjU0MzcgMjIuMjI4OCA2Mi4wNDAzIDIyLjIyODggNjMuNTM4OSAyMi4yMjg4QzY0LjQ1MDggMjIuMjI4OCA2NS4xMjQzIDIyLjY4MDYgNjUuNDExOCAyMy40OEw2NS40MTI1IDIzLjQ3OTJaTTU2LjcxNTkgMzEuOTcyMkM1OC4yODM1IDMxLjk3NjMgNTkuODUzMiAzMS45ODA1IDYxLjQzNTggMzEuOTg0N0M2MS40NjA0IDMxLjk4NDcgNjEuNDg1IDMxLjk4NDcgNjEuNTA4OSAzMS45ODQ3QzYxLjI1NTUgMzEuMzA5NCA2MS4wMDE0IDMwLjYzMjUgNjAuNzU5NiAyOS45NTQ4QzYwLjUxNzEgMjkuMjc1NCA2MC4yNjE2IDI4LjU5MjYgNjAuMDE3OCAyNy45MDkxVjI3Ljg4NTdDNjAuMDA2MiAyNy44OTQxIDU5Ljk5MzIgMjcuOTAxNiA1OS45ODA5IDI3LjkwODJDNTkuNDIyOSAyOC41OTEgNTguODQ2NCAyOS4yNjU0IDU4LjI4NjkgMjkuOTQ5QzU3LjczODUgMzAuNjE4NCA1Ny4xODExIDMxLjI5ODYgNTYuNjQyOCAzMS45NzEzQzU2LjY2NzQgMzEuOTcxMyA1Ni42OTIgMzEuOTcxMyA1Ni43MTY2IDMxLjk3MTNMNTYuNzE1OSAzMS45NzIyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNNzYuNjQzMSAyMi4yMjc2QzgyLjA4NDMgMjIuMjI3NiA4Ny41NjU4IDIyLjIyNzYgOTMuMDUwNyAyMi4yMjc2QzkzLjQxODEgMjIuMjI3NiA5My42MzUzIDIyLjU0MTEgOTMuNTI4OCAyMi45MjQ1QzkzLjMzODIgMjMuNTgxNCA5My4xNjA2IDI0LjIzNjcgOTIuOTcxNCAyNC44OTExQzkyLjg2NjIgMjUuMjcxMiA5Mi40NjM5IDI1LjU4MTMgOTIuMDk4NSAyNS41ODA1Qzg4LjIzMTEgMjUuNTc3MSA4NC4zODQ4IDI1LjU3MzggODAuNTQ1NCAyNS41NzA1QzgwLjI4MjQgMjUuNTcwNSA4MC4wMjE1IDI1Ljc1MyA3OS44OTQ0IDI2LjAwODFDNzkuODc5NCAyNi4wNDk4IDc5Ljg2NTEgMjYuMDkyMyA3OS44NSAyNi4xMzRDNzkuNzA1OSAyNi43MDkyIDc5LjU0ODggMjcuMjgyNyA3OS4zOTI0IDI3Ljg1MzhDODMuMDI2OSAyNy44NTg4IDg2LjY1NTkgMjcuODY0NiA5MC4zMTcxIDI3Ljg2OTZDOTAuNjkzNCAyNy44Njk2IDkwLjkwOTMgMjguMTc4IDkwLjgwNjIgMjguNTU0QzkwLjYyMDQgMjkuMjAwMSA5MC40NDgyIDI5Ljg0MiA5MC4yNjMxIDMwLjQ4M0M5MC4xNjA3IDMwLjg1NjUgODkuNzYzOCAzMS4xNTkxIDg5LjM4OTUgMzEuMTU4M0M4NS43NTAyIDMxLjE0OTkgODIuMTQyMyAzMS4xNDE2IDc4LjUyOTcgMzEuMTMyNEM3OC4zODc2IDMxLjY5NzYgNzguMjMzOSAzMi4yNjExIDc4LjA5MjUgMzIuODIzQzc4LjA3ODIgMzIuODY0NyA3OC4wNjMyIDMyLjkwNTUgNzguMDczNCAzMi45NDY0Qzc4LjA2MDQgMzMuMTk0OCA3OC4yMzYgMzMuMzc0IDc4LjQ5NTUgMzMuMzc0OUM4Mi4yODEgMzMuMzg1NyA4Ni4wNzMzIDMzLjM5NzQgODkuODg2MSAzMy40MDgyQzkwLjI0NjcgMzMuNDA5IDkwLjQ0ODIgMzMuNzExNiA5MC4zNDY1IDM0LjA4MDFDOTAuMTYyNyAzNC43MTIgODkuOTkyNiAzNS4zNDMgODkuODEwMyAzNS45NzE2Qzg5LjcwOTIgMzYuMzM3NiA4OS4zMjg3IDM2LjYzNDMgODguOTcwMSAzNi42MzM1QzgzLjYyNTkgMzYuNjEzNSA3OC4yODUyIDM2LjU5MjYgNzIuOTgzMyAzNi41NzI2QzcxLjgzMTcgMzYuNTY4NSA3MS4xMjQ3IDM1LjYxNDggNzEuNDE4NSAzNC40NTAyQzcxLjgzMzEgMzIuODA0NyA3Mi4yNDk3IDMxLjE0OTkgNzIuNjY4NCAyOS40ODZDNzMuMDg5OSAyNy44MTIxIDczLjUxNDEgMjYuMTI4MiA3My45NDEgMjQuNDMyNkM3NC4yNDcgMjMuMjIyMiA3NS40NjA3IDIyLjIyNjggNzYuNjQzMSAyMi4yMjY4VjIyLjIyNzZaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik05Ny4xODEzIDIyLjIyNkgxMTUuMDAyQzExNi4xOTUgMjIuMjI2IDExNi44NjMgMjMuMjMzOSAxMTYuNDczIDI0LjQ1ODVDMTE2LjE1OCAyNS40MjU1IDExNS44NDQgMjYuMzkwOCAxMTUuNTMxIDI3LjM0ODdDMTE1LjIxOSAyOC4zMDQgMTE0LjkwNyAyOS4yNjAxIDExNC41OTcgMzAuMjA4OEMxMTQuMjE3IDMxLjQwNTEgMTEyLjkxOSAzMi4zNzc5IDExMS43NDggMzIuMzc0NkMxMTEuMjc3IDMyLjM3MzcgMTEwLjgwNiAzMi4zNzIxIDExMC4zMzUgMzIuMzcxMkMxMTEuMDAyIDMzLjQ0OTEgMTExLjY4MiAzNC41MjIgMTEyLjM2IDM1LjU5MTVDMTEyLjQ5NSAzNS43ODk5IDExMi40NjMgMzYuMDY2NyAxMTIuMjY1IDM2LjMxNzZDMTEyLjA2NyAzNi41Njg1IDExMS43OTQgMzYuNzIxOSAxMTEuNTI1IDM2LjcyMTFDMTA5Ljk1MyAzNi43MTUyIDEwOC4zODEgMzYuNzA5NCAxMDYuODExIDM2LjcwMzZDMTA2LjYyNyAzNi43MDM2IDEwNi40NzkgMzYuNjMzNSAxMDYuMzk0IDM2LjQ5ODVDMTA1LjkzOSAzNS44MTE2IDEwNS40OTkgMzUuMTIzIDEwNS4wNTcgMzQuNDMzNkMxMDQuNjE0IDMzLjc0MjUgMTA0LjE1NyAzMy4wNDk4IDEwMy43MjYgMzIuMzUzN0MxMDIuNDQ3IDMyLjM1MDQgMTAxLjE4MyAzMi4zNDcxIDk5LjkxOTYgMzIuMzQzN0M5OS41Mzk4IDMzLjU3MTYgOTkuMTc1OCAzNC43OTIxIDk4LjgxMzggMzYuMDA3NUM5OC43MTA2IDM2LjM3NDMgOTguMzE3OSAzNi42NzE5IDk3Ljk1MjQgMzYuNjcwMkM5Ni4yOTI2IDM2LjY2MzYgOTQuNjQ3OCAzNi42NTc3IDkzLjAwNDQgMzYuNjUxMUM5Mi42Mzk3IDM2LjY0OTQgOTIuNDM4MiAzNi4zNTEgOTIuNTM3MiAzNS45ODQyQzkzLjE1NTQgMzMuODUwMSA5My43NzgzIDMxLjY5NiA5NC40MDYgMjkuNTI4NkM5NS4wMzc5IDI3LjM0NTMgOTUuNjc1MSAyNS4xNDIgOTYuMzAyOSAyMi45MjI5Qzk2LjQyMSAyMi41Mzk1IDk2LjgwNyAyMi4yMjQ0IDk3LjE4MiAyMi4yMjQ0TDk3LjE4MTMgMjIuMjI2Wk0xMDcuOTk0IDI5LjA3MjZDMTA4LjMxIDI5LjA3MjYgMTA4LjYyMiAyOC44MjA4IDEwOC43MjYgMjguNTA5OUMxMDguOTY2IDI3LjczMDQgMTA5LjIyIDI2Ljk0OTMgMTA5LjQ2IDI2LjE2NDFDMTA5LjU1MSAyNS44NTIzIDEwOS4zOTEgMjUuNTk0NyAxMDkuMDg4IDI1LjU5MzlDMTA2LjY5NSAyNS41OTE0IDEwNC4zMDYgMjUuNTg5NyAxMDEuOTM0IDI1LjU4NzJDMTAxLjU4MyAyNi43NTAxIDEwMS4yNDcgMjcuOTA3MiAxMDAuODk5IDI5LjA1OTJDMTAzLjI1NiAyOS4wNjM0IDEwNS42MyAyOS4wNjc2IDEwNy45OTMgMjkuMDcxN0wxMDcuOTk0IDI5LjA3MjZaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0xMzUuMjI0IDIzLjUwMjRDMTM1Ljc0MyAyNS41ODQ4IDEzNi4yNyAyNy42NTU1IDEzNi43ODIgMjkuNzA5NkMxMzcuMjkgMzEuNzUwMyAxMzcuNzk2IDMzLjc3OTMgMTM4LjMyMyAzNS43OTQyQzEzOC4zNjYgMzYuMDA4NCAxMzguMjg5IDM2LjI1ODUgMTM4LjA5IDM2LjQ3NjFDMTM3Ljg5MSAzNi42OTUzIDEzNy42MTggMzYuODE5NSAxMzcuMzc3IDM2LjgxODdDMTM1LjQ4OSAzNi44MTEyIDEzMy42MTYgMzYuODA0NSAxMzEuNzQ1IDM2Ljc5N0MxMzEuNTA1IDM2Ljc5NjIgMTMxLjMzMiAzNi42ODAzIDEzMS4yODUgMzYuNDc1MkMxMzEuMTgzIDM2LjEzMjYgMTMxLjA5MyAzNS43ODgzIDEzMS4wMDMgMzUuNDQ0MUMxMzAuOTUyIDM1LjQ0NDEgMTMwLjkxNCAzNS40NDQxIDEzMC44NzcgMzUuNDQ0MUMxMjcuOTU0IDM1LjQzNDEgMTI1LjA0OSAzNS40MjQgMTIyLjEzNSAzNS40MTRDMTIyLjA5NyAzNS40MTQgMTIyLjA1OSAzNS40MTQgMTIyLjAyMiAzNS40MTRDMTIxLjY3NSAzNS43NTU4IDEyMS4zNjcgMzYuMDk4NSAxMjEuMDM1IDM2LjQzNzdDMTIwLjgzMyAzNi42NDExIDEyMC42MDQgMzYuNzU1MyAxMjAuMzY2IDM2Ljc1NDVDMTE4LjUwNyAzNi43NDc4IDExNi42MzggMzYuNzQwMyAxMTQuNzgzIDM2LjczMzdDMTE0LjU0NiAzNi43MzI4IDExNC4zNTkgMzYuNjA3IDExNC4yOTcgMzYuMzg4NkMxMTQuMjcyIDM2LjE3MTggMTE0LjM1IDM1LjkyMzQgMTE0LjU1MSAzNS43MTA4QzExNi40MzIgMzMuNzE2IDExOC4zNDEgMzEuNzAzNiAxMjAuMjYzIDI5LjY3NzlDMTIyLjIwMSAyNy42MzYzIDEyNC4xNDIgMjUuNTc1NiAxMjYuMTIzIDIzLjQ5OTlDMTI2Ljg4OSAyMi42ODcxIDEyNy44NDEgMjIuMjI3OCAxMjguNzg0IDIyLjIyNzhDMTMwLjMyMyAyMi4yMjc4IDEzMS44NzYgMjIuMjI3OCAxMzMuNDMgMjIuMjI3OEMxMzQuMzc2IDIyLjIyNzggMTM1LjAyMSAyMi42ODc5IDEzNS4yMjUgMjMuNTAyNEgxMzUuMjI0Wk0xMjUuMjA1IDMyLjE0ODdDMTI2LjgzMSAzMi4xNTI5IDEyOC40NTcgMzIuMTU3MSAxMzAuMDk5IDMyLjE2MTJDMTMwLjEyNCAzMi4xNjEyIDEzMC4xNDkgMzIuMTYxMiAxMzAuMTc0IDMyLjE2MTJDMTI5Ljk5MSAzMS40NzM1IDEyOS44MDcgMzAuNzg0OSAxMjkuNjM2IDMwLjA5NDdDMTI5LjQ2NSAyOS40MDI4IDEyOS4yOCAyOC43MDg0IDEyOS4xMDggMjguMDExNUMxMjkuMTA4IDI4LjAwNCAxMjkuMTEgMjcuOTk3MyAxMjkuMTExIDI3Ljk4ODFDMTI5LjA5NyAyNy45OTczIDEyOS4wODMgMjguMDA0OCAxMjkuMDY5IDI4LjAxMTVDMTI4LjQxIDI4LjcwNjcgMTI3LjczMyAyOS4zOTI4IDEyNy4wNzIgMzAuMDg4OUMxMjYuNDI0IDMwLjc3MDggMTI1Ljc2NyAzMS40NjI3IDEyNS4xMjkgMzIuMTQ3MUMxMjUuMTU0IDMyLjE0NzEgMTI1LjE4IDMyLjE0NzEgMTI1LjIwNSAzMi4xNDcxVjMyLjE0ODdaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik00Ni4yODE2IDIuNDE0ODhDNDUuNzQwNiAwLjYyNzU5MSA0My43MDk5IC0wLjE2MTg1IDQyLjQ0NyAxLjQ3MDM5TDM5Ljk5NjkgNC42MzU2NUwxMS44MTQyIDQxLjA0NzVMOS4zMDE5NiAxNi45Mjk5QzkuNDA3ODQgMTcuMDI5MSAxNS4wNTUzIDIzLjYwNTYgMTYuODgzMSAyNS43MzM4QzE3LjIwMDEgMjYuMTAyMyAxNy4yMjUzIDI2LjcwOTIgMTYuOTQxOSAyNy4xMTZMMTYuMDc5OSAyOC4zNTMxTDE1LjQ2OTIgMzIuMjc0NUwyMS40ODgzIDI0Ljk1NjlDMjEuOTYwOSAyNC4zODI1IDIxLjk2NzggMjMuNDUxNCAyMS41MDQgMjIuODY2Mkw0LjI3MTMgMS4xNDE5NEw0LjI1ODMyIDEuMTI1MjZDMi44NDAzMSAtMC42NjQ1MjUgMC4zNzc5MTQgMC44MzE4MjkgMC42OTI4IDMuMjkwMTlMMS4wNTE0IDYuMDkxMTZMMS4xOTU1MiA3LjIxNDA1TDcuNDkwNTEgNTYuMzU3QzcuNzk2NTIgNTguNzQ3OCAxMC4yODkgNTkuNTQ4MSAxMS41MTk4IDU3LjY1MDhMMTMuMjY0MyA1NC45NjA3TDM4Ljg5ODUgMTUuNDM0NEwzNi41MTA2IDM4LjkxMjZMMzIuMDMxMSAzNC44MTI4QzMxLjc4MzkgMzQuNTg2MSAzMS43MTA4IDM0LjE3MTggMzEuODYwNCAzMy44NDE3TDMyLjUxMTMgMzIuNDAzN0wzMi42ODI4IDI4LjY4ODJMMjcuODIwOCAzNi42NTkzQzI3LjQ0NzIgMzcuMjcyIDI3LjUwNTkgMzguMTI4MiAyNy45NTgxIDM4LjY1NjdMMzUuNjI1MyA0Ny42MDczTDM2Ljk3OTEgNDkuMTg3OEMzNy43MTgyIDUwLjA1MDYgMzguOTQ2MyA0OS41NzcxIDM5LjE0NTggNDguMzUyNkwzOS4zODA4IDQ2LjkwODdMNDAuMTQwMyA0Mi4yMzYzTDQwLjUyMjEgMzkuODg3MUw0NC4zNTk1IDE2LjI5MTRMNDQuODMzNSAxMy4zNzU0QzQ0LjgzNyAxMy40MDg3IDQ0LjgzOTcgMTMuNDQyOSA0NC44NDE3IDEzLjQ3NzFMNDYuMzc1OSAzLjk2NzkyQzQ2LjQxMDcgMy43NTExOCA0Ni40MjU3IDMuNTQxMTEgNDYuNDIzIDMuMzM3N0M0Ni40MTg5IDMuMDA4NDIgNDYuMzY3NyAyLjY5OTE1IDQ2LjI3OTYgMi40MTU3MUw0Ni4yODE2IDIuNDE0ODhaIiBmaWxsPSIjRkRCOTEzIi8+PC9zdmc+';
+document.getElementById('logo').src=LOGO;
+var t=new URLSearchParams(location.search).get('t')||'';
+var D=null, Q={}, TAB='all';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
+function rm(n){return 'RM '+Number(n).toFixed(2);}
+function call(body){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||('Error '+r.status));return j;});});}
+function first(n){return String(n||'').trim().split(/\s+/)[0]||'';}
+function msg(icon,h,p){document.getElementById('app').innerHTML='<div class="msg"><div class="big">'+icon+'</div><h2>'+esc(h)+'</h2><p>'+p+'</p></div>';}
+function count(){var c=0,s=0;D.meals.forEach(function(m){var q=Q[m.id]||0;c+=q;s+=q*m.price;});return {c:c,s:s};}
+function paintBar(){var k=count(),a=D.ask.count;var b=document.getElementById('barSum');if(!b)return;
+  b.innerHTML='<b>'+(a?k.c+' / '+a+' Meals':k.c+' Meal'+(k.c===1?'':'s'))+'</b>'+rm(k.s);
+  document.getElementById('go').disabled=!k.c;}
+function card(m){var q=Q[m.id]||0;return '<div class="card'+(q?' sel':'')+'" data-id="'+esc(m.id)+'"><div class="ph" data-z="'+esc(m.img)+'" style="background-image:url(\''+esc(m.img||m.thumb)+'\'),url(\''+esc(m.thumb)+'\')"><span class="no">'+m.no+'</span>'+(q?'<span class="qbadge">×'+q+'</span>':'')+'</div>'+
+  '<div class="bd"><div class="nm">'+esc(m.name)+'</div><div class="meta">'+(m.goal?'<span class="tag '+(m.goal==='Fat Loss'?'fl':'mg')+'">'+esc(m.goal)+'</span>':'<span></span>')+'<span class="pr">'+rm(m.price)+'</span></div>'+
+  '<div class="step"><button type="button" data-d="-1" aria-label="Less"'+(q?'':' disabled')+'>−</button><span>'+q+'</span><button type="button" data-d="1" aria-label="More">+</button></div></div></div>';}
+function paintGrid(){var g=document.getElementById('grid');g.innerHTML=D.meals.filter(function(m){return TAB==='all'||(TAB==='fl'?m.goal==='Fat Loss':m.goal==='Mass Gain');}).map(card).join('');}
+function render(){
+  var a=D.ask, nm=first(a.name);
+  document.getElementById('who').textContent=a.group?('For '+a.group):'';
+  document.getElementById('app').innerHTML=
+   '<div class="hero"><h1>'+(nm?'Hi '+esc(nm)+' 👋 ':'')+'Pick Your Meals</h1><p>Tap + to add. Tap a photo to see it bigger.</p>'+
+   (a.count?'<span class="chip">'+a.count+' Meals Asked'+(a.note?' · '+esc(a.note):'')+'</span>':(a.note?'<span class="chip">'+esc(a.note)+'</span>':''))+'</div>'+
+   '<div class="tabs"><button type="button" data-t="all" class="on">All '+D.meals.length+'</button><button type="button" data-t="fl">Fat Loss</button><button type="button" data-t="mg">Mass Gain</button></div>'+
+   '<div class="grid" id="grid"></div>'+
+   '<div class="bar"><div class="in"><div class="sum" id="barSum"></div><button type="button" class="go" id="go" disabled>Review & Send</button></div></div>';
+  paintGrid(); paintBar();
+  document.querySelector('.tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;TAB=b.dataset.t;document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});paintGrid();};
+  document.getElementById('grid').onclick=function(e){
+    var ph=e.target.closest('.ph'); if(ph&&ph.dataset.z){document.getElementById('zimg').src=ph.dataset.z;document.getElementById('zoom').hidden=false;return;}
+    var b=e.target.closest('button[data-d]'); if(!b)return; var c=b.closest('.card'), id=c.dataset.id;
+    Q[id]=Math.max(0,Math.min(99,(Q[id]||0)+Number(b.dataset.d))); if(!Q[id])delete Q[id];
+    var m=D.meals.find(function(x){return x.id===id;}); c.outerHTML=card(m); paintBar();
+    if(navigator.vibrate)try{navigator.vibrate(8);}catch(_){}
+  };
+  document.getElementById('go').onclick=review;
+}
+function review(){
+  var k=count(),a=D.ask, rows=D.meals.filter(function(m){return Q[m.id];});
+  var p=document.getElementById('panel');
+  p.innerHTML='<h2>Your Meals</h2>'+rows.map(function(m){return '<div class="li"><span>'+Q[m.id]+'× '+m.no+'. '+esc(m.name)+'</span><b>'+rm(Q[m.id]*m.price)+'</b></div>';}).join('')+
+   '<div class="tot"><span>'+k.c+' Meal'+(k.c===1?'':'s')+'</span><span>'+rm(k.s)+'</span></div>'+
+   (a.count&&a.count!==k.c?'<div class="warn">You asked for '+a.count+' meals and picked '+k.c+'. You can still send it.</div>':'')+
+   '<label for="nm">Your Name</label><input id="nm" autocomplete="name" value="'+esc(a.name||'')+'">'+
+   '<label for="nt">Note For The Kitchen ( Optional )</label><textarea id="nt" rows="2" placeholder="e.g. Less spicy"></textarea>'+
+   '<div class="err" id="err"></div>'+
+   '<div class="row2"><button type="button" class="ghost" id="back">Back</button><button type="button" class="go" id="send">Send To '+esc(a.group||'AERA')+'</button></div>'+
+   '<p style="font-size:12px;color:var(--mut);margin:10px 0 0">Prices are meal prices. Packaging and delivery are confirmed by the AERA team.</p>';
+  document.getElementById('sheet').hidden=false;
+  document.getElementById('back').onclick=function(){document.getElementById('sheet').hidden=true;};
+  document.getElementById('send').onclick=function(){
+    var btn=this; btn.disabled=true; btn.textContent='Sending…';
+    call({action:'submit',t:t,name:document.getElementById('nm').value,note:document.getElementById('nt').value,items:rows.map(function(m){return {id:m.id,qty:Q[m.id]};})})
+     .then(function(j){document.getElementById('sheet').hidden=true; msg('✅','Sent To '+(a.group||'AERA'),'<b>'+j.count+' meals · '+rm(j.total)+'</b><br><br>The AERA team will reply in your WhatsApp group. You can close this window now.');})
+     .catch(function(e){btn.disabled=false; btn.textContent='Send To '+(a.group||'AERA'); document.getElementById('err').textContent=e.message;});
+  };
+}
+document.getElementById('sheet').onclick=function(e){if(e.target===this)this.hidden=true;};
+document.getElementById('zoom').onclick=function(){this.hidden=true;};
+if(!/^[a-z0-9]{8,24}$/.test(t)){msg('🔗','Link Not Valid','Please ask AERA in WhatsApp for a new link.');return;}
+call({action:'load',t:t}).then(function(j){
+  D=j;
+  if(j.status==='picked'){var it=(j.picked&&j.picked.items)||[];msg('✅','Already Sent','<b>'+it.reduce(function(s,x){return s+x.qty;},0)+' meals · '+rm((j.picked&&j.picked.total)||0)+'</b><br><br>'+it.map(function(x){return esc(x.qty+'× '+x.no+'. '+x.name);}).join('<br>')+'<br><br>Need a change? Just tell AERA in the WhatsApp group.');return;}
+  if(j.status==='expired'){msg('⏰','This Link Has Expired','Please ask AERA in WhatsApp for a new one.');return;}
+  render();
+}).catch(function(e){msg('⚠️','Could Not Load The Menu',esc(e.message)+'<br>Please try again in a moment.');});
+})();
+</script>
+</body>
+</html>
