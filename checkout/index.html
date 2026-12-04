@@ -4389,5 +4389,54 @@ if(!W.__pxAdd){W.__pxAdd=1; try{var m=/[?&]add=([A-Z0-9-]+)/i.exec(W.__aeraQS||'
    if(!seen){var v=+o.total||0;fbq('track','Purchase',{currency:'MYR',value:v,order_id:no},{eventID:'purchase-'+no});[4000,20000,60000].forEach(function(t){setTimeout(function(){aeraPost({action:'purchase',orderNo:no})},t)})}}}catch(e){}return R.apply(this,arguments)};W.aeraRes.__px=1}}
 hook();W.addEventListener('DOMContentLoaded',hook);W.addEventListener('load',hook);})();</script>
 <!-- AERA Meta Pixel · Checkout events : end -->
+<script id="aera-wa-order">/* 4th Dec 2026 ( Peter ) : the WhatsApp Order. Nova's last message in a WhatsApp group links here with ?wa=<token>.
+   The Cart and the form are filled with what the customer chose in WhatsApp ( Meals, Delivery or Self Pick-Up, Day, Time Slot,
+   Address, Name, Mobile ). They only add an Email and pay : paying confirms the order, no sign-up needed. The order's notes carry
+   "WhatsApp Order #<token>", so when it is paid the group gets "Paid" ( meal-pick edge function, orders trigger aera_wa_order_paid ).
+   The Cart is filled once per link, so a reload never undoes a change the customer made here. */
+(function(){
+ var q=(new URLSearchParams(location.search).get('wa')||'').toLowerCase(),t=q;
+ try{if(!/^[a-z0-9]{8,24}$/.test(t))t=sessionStorage.getItem('aera.wa')||''}catch(e){t=''}
+ if(!/^[a-z0-9]{8,24}$/.test(t))return;
+ var API='https://swpprjvubgcdsojapaad.supabase.co/functions/v1/meal-pick',TAG='WhatsApp Order #'+t;
+ function el(id){return document.getElementById(id)}
+ function val(id,v,ev){var e=el(id);if(!e||v==null||v==='')return;e.value=v;try{e.dispatchEvent(new Event(ev||'input',{bubbles:true}))}catch(_){}}
+ function banner(html,tone){var b=el('aeraWaBanner');if(!b){b=document.createElement('div');b.id='aeraWaBanner';b.style.cssText='position:relative;z-index:5;margin:12px auto;max-width:min(1400px,94vw);border-radius:12px;padding:12px 16px;font:600 14px/1.45 Montserrat,system-ui,sans-serif;border:2px solid #16479E;background:#fff;color:#14213d;box-shadow:0 4px 14px rgba(22,71,158,.12)';var host=el('side')||document.body;host.parentNode.insertBefore(b,host)}
+  b.style.borderColor=tone==='done'?'#3DBE29':'#16479E';b.innerHTML=html}
+ // the order's notes carry the WhatsApp Order tag ( the kitchen also sees where the order came from )
+ try{var _cn=window.coNotes;if(typeof _cn==='function'&&!_cn.__wa){window.coNotes=function(n){var r=_cn(n);return r?(r.indexOf(TAG)<0?r+' · '+TAG:r):TAG};window.coNotes.__wa=1}}catch(_){}
+ fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'load',t:t})}).then(function(r){return r.json()}).then(function(j){
+  if(!j||j.kind!=='checkout'){try{sessionStorage.removeItem('aera.wa')}catch(_){}return}
+  if(j.status==='paid'){try{sessionStorage.removeItem('aera.wa')}catch(_){}banner('✅ This WhatsApp Order is paid'+(j.order_no?' ( '+j.order_no+' )':'')+'. Thank you!','done');return}
+  if(j.status==='expired'){banner('⏰ This WhatsApp Order link has expired. Please ask AERA in WhatsApp for a new one.');return}
+  try{sessionStorage.setItem('aera.wa',t)}catch(_){}
+  var o=j.order||{},first=false;try{first=localStorage.getItem('aera.waDone')!==t}catch(_){first=true}
+  if(first){
+   // 1 ) the Cart : exactly the WhatsApp Meals
+   try{CART={};(o.items||[]).forEach(function(x){if(window.CAT&&CAT[x.sku]&&x.qty>0)CART[x.sku]=x.qty});save();render();renderCart()}catch(e){console.warn('wa cart',e)}
+   // 2 ) Delivery or Self Pick-Up, Day, Time Slot
+   try{var fu=o.ful==='pickup'?'pickup':'delivery';setFul(fu);var rr=document.querySelector('input[name=ful][value='+fu+']');if(rr)rr.checked=true}catch(_){}
+   if(o.date){var di=el('date');if(di&&(!di.min||o.date>=di.min)&&(!di.max||o.date<=di.max))val('date',o.date,'change');try{slotPaint()}catch(_){}}
+   if(o.slot){var sl=el('slot');if(sl&&[].some.call(sl.options,function(op){return op.value===o.slot&&!op.disabled}))val('slot',o.slot,'change')}
+   // 3 ) Name and Mobile ( only into empty boxes )
+   if(o.name&&el('name')&&!el('name').value)val('name',o.name);
+   if(o.phone&&el('phone')&&!el('phone').value){var p=String(o.phone).replace(/^60/,'0');val('phone',p)}
+   // 4 ) the Delivery Address from the WhatsApp address window
+   var a=o.address;
+   if(o.ful!=='pickup'&&a){
+    if(a.text){val('address',a.text)}
+    else{var l1=String(a.line1||''),k=l1.indexOf(',');
+     val('addrUnit',k>0?l1.slice(0,k).trim():l1);if(k>0)val('addrSt1',l1.slice(k+1).trim());val('addrLine2',a.line2||'');
+     val('addrPost',a.postcode||'');val('addrCity',a.city||'');val('addrState',a.state||'','change');
+     val('address',[l1,a.line2,(a.postcode||'')+' '+(a.city||''),a.state].filter(function(x){return String(x||'').trim()}).join(', '))}
+    setTimeout(function(){try{checkFee()}catch(_){}},300)}
+   if(o.note&&el('notes')&&!el('notes').value)val('notes',o.note);
+   try{localStorage.setItem('aera.waDone',t)}catch(_){}
+  }
+  var n=(o.items||[]).reduce(function(s,x){return s+(+x.qty||0)},0);
+  banner('🟢 Your WhatsApp Order is loaded'+(n?' · '+n+' Meal'+(n===1?'':'s'):'')+'. Add your Email and pay to confirm.<br><span style="font-weight:500;font-size:12.5px;color:#5b6478">No sign-up needed. You can still change anything here before paying.</span>');
+  try{setTimeout(function(){openCart();el('side').scrollIntoView({behavior:'smooth',block:'start'})},600)}catch(_){}
+ }).catch(function(e){console.warn('wa order',e)});
+})();</script>
 </body>
 </html>
