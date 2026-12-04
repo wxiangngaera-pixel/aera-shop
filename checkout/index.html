@@ -4413,7 +4413,7 @@ hook();W.addEventListener('DOMContentLoaded',hook);W.addEventListener('load',hoo
   if(j.status==='expired'){banner('⏰ This WhatsApp Order link has expired. Please ask AERA in WhatsApp for a new one.');return}
   try{sessionStorage.setItem('aera.wa',t)}catch(_){}
   // 4th Dec 2026 ( Peter ) : a WhatsApp Order is a guest checkout : no Log in / Sign Up bar over the Pay button, no Referral Code box
-  try{if(!el('aeraWaGuest')){var st=document.createElement('style');st.id='aeraWaGuest';st.textContent='#aeraBar{display:none!important}';document.head.appendChild(st)}
+  try{if(!el('aeraWaGuest')){var st=document.createElement('style');st.id='aeraWaGuest';st.textContent='#aeraBar,#aeraNudge{display:none!important}';document.head.appendChild(st)}
    var rc=el('refCode'),rd=rc&&rc.closest('details');if(rd)rd.style.display='none';
    window.AERA_WA_GUEST=true;if(typeof renderAuthGate==='function')renderAuthGate()}catch(_){}
   var o=j.order||{},first=false;try{first=localStorage.getItem('aera.waDone')!==t}catch(_){first=true}
