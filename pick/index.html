@@ -93,12 +93,12 @@ function paintBar(){var k=count(),a=D.ask.count;var b=document.getElementById('b
 function card(m){var q=Q[m.id]||0;return '<div class="card'+(q?' sel':'')+'" data-id="'+esc(m.id)+'"><div class="ph" data-z="'+esc(m.img)+'" style="background-image:url(\''+esc(m.img||m.thumb)+'\'),url(\''+esc(m.thumb)+'\')"><span class="no">'+m.no+'</span>'+(q?'<span class="qbadge">×'+q+'</span>':'')+'</div>'+
   '<div class="bd"><div class="nm">'+esc(m.name)+'</div><div class="meta">'+(m.goal?'<span class="tag '+(m.goal==='Fat Loss'?'fl':'mg')+'">'+esc(m.goal)+'</span>':'<span></span>')+'<span class="pr">'+rm(m.price)+'</span></div>'+
   '<div class="step"><button type="button" data-d="-1" aria-label="Less"'+(q?'':' disabled')+'>−</button><span>'+q+'</span><button type="button" data-d="1" aria-label="More">+</button></div></div></div>';}
-function paintGrid(){var g=document.getElementById('grid');g.innerHTML=D.meals.filter(function(m){return TAB==='all'||(TAB==='fl'?m.goal==='Fat Loss':m.goal==='Mass Gain');}).map(card).join('');}
+function paintGrid(){var g=document.getElementById('grid');var L=D.prefill?D.meals.slice().sort(function(a,b){return (Q[b.id]?1:0)-(Q[a.id]?1:0)||a.no-b.no;}):D.meals;g.innerHTML=L.filter(function(m){return TAB==='all'||(TAB==='fl'?m.goal==='Fat Loss':m.goal==='Mass Gain');}).map(card).join('');}
 function render(){
   var a=D.ask, nm=first(a.name);
   document.getElementById('who').textContent=a.group?('For '+a.group):'';
   document.getElementById('app').innerHTML=
-   '<div class="hero"><h1>'+(nm?'Hi '+esc(nm)+' 👋 ':'')+'Pick Your Meals</h1><p>Tap + to add. Tap a photo to see it bigger.</p>'+
+   '<div class="hero"><h1>'+(nm?'Hi '+esc(nm)+' 👋 ':'')+(D.prefill?'Change Your Meals':'Pick Your Meals')+'</h1><p>'+(D.prefill?'Your last pick is loaded. Tap − or + to change, then Send.':'Tap + to add. Tap a photo to see it bigger.')+'</p>'+
    (a.count?'<span class="chip">'+a.count+' Meals Asked'+(a.note?' · '+esc(a.note):'')+'</span>':(a.note?'<span class="chip">'+esc(a.note)+'</span>':''))+'</div>'+
    '<div class="tabs"><button type="button" data-t="all" class="on">All '+D.meals.length+'</button><button type="button" data-t="fl">Fat Loss</button><button type="button" data-t="mg">Mass Gain</button></div>'+
    '<div class="grid" id="grid"></div>'+
@@ -139,6 +139,7 @@ document.getElementById('zoom').onclick=function(){this.hidden=true;};
 if(!/^[a-z0-9]{8,24}$/.test(t)){msg('🔗','Link Not Valid','Please ask AERA in WhatsApp for a new link.');return;}
 call({action:'load',t:t}).then(function(j){
   D=j;
+  if(Array.isArray(j.prefill)&&j.status==='open'){j.prefill.forEach(function(x){if(j.meals.some(function(m){return m.id===x.id;})&&x.qty>0)Q[x.id]=x.qty;});}
   if(j.status==='picked'){var it=(j.picked&&j.picked.items)||[];msg('✅','Already Sent','<b>'+it.reduce(function(s,x){return s+x.qty;},0)+' meals · '+rm((j.picked&&j.picked.total)||0)+'</b><br><br>'+it.map(function(x){return esc(x.qty+'× '+x.no+'. '+x.name);}).join('<br>')+'<br><br>Need a change? Just tell AERA in the WhatsApp group.');return;}
   if(j.status==='expired'){msg('⏰','This Link Has Expired','Please ask AERA in WhatsApp for a new one.');return;}
   render();
