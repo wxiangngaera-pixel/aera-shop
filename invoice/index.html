@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice · AERA Meal Prep</title><meta name="robots" content="noindex">
+<!-- 4th Dec 2026 ( Peter ) : the invoice Nova sends on WhatsApp. Same layout as the Accounting app ( invDocHtml / fnDocCss in the Kitchen Console ),
+     read by its random link token from the invoice-view edge function. Save as PDF = the browser's Print. -->
+<style>
+.doc{position:relative}.pstamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5;overflow:hidden}
+.pstamp div{transform:rotate(-24deg);border:10px solid #D7261E;border-radius:22px;padding:6px 40px 10px;color:#D7261E;font:800 120px/1 Arial,Helvetica,sans-serif;letter-spacing:.12em;text-align:center;opacity:.32;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #D7261E;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pstamp div small{display:block;font-size:17px;letter-spacing:.2em;margin-top:6px}
+@page{size:A4;margin:14mm}
+body{margin:0;font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.doc{max-width:190mm;margin:0 auto}
+.dochd{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:16px}
+.docmarks{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding-top:2px}.docmarks .amark{height:42px;width:auto;display:block}
+.dockind{font-size:23px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+.r{text-align:right}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.hint{color:#666;font-size:11.5px}
+.doctbl{width:100%;border-collapse:collapse;margin-top:6px}
+.doctbl th,.doctbl td{border:1px solid #111;padding:6px 7px;text-align:left;vertical-align:middle}
+.doctbl tr{page-break-inside:avoid;break-inside:avoid}
+.doctbl th.c,.doctbl td.c{text-align:center;width:1%;white-space:nowrap}
+.doctbl thead th{font-size:10.5px;font-weight:700;text-align:center;letter-spacing:.02em}
+.doctbl tfoot th{font-weight:700}.red{color:#C8102E}
+.docpay{margin-top:16px;font-size:12px}.docpay .red{margin-top:4px}
+.docbill{margin:14px 0 12px;font-size:12.5px}.docbill>b{font-size:10.5px;letter-spacing:.06em}.docbill .who{font-weight:800;font-size:15px;margin-top:3px}
+.docbank{margin-top:14px}
+.docsign{margin-top:42px;text-align:right;border-top:1px solid #111;padding-top:6px;width:260px;margin-left:auto;font-size:11px;font-weight:700}
+.bar{max-width:190mm;margin:0 auto 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font:600 13px Arial;color:#0B1C36;background:#FFF1CD;border-radius:9px;padding:10px 13px}
+.bar button{border:0;background:#16479E;color:#fff;font:700 13px Arial;padding:10px 16px;border-radius:999px;cursor:pointer}
+.msg{max-width:190mm;margin:40px auto;text-align:center;font:600 15px Arial;color:#16479E}
+@media screen{body{background:#F1F4F9;padding:18px}.doc{background:#fff;padding:18mm 14mm;box-shadow:0 8px 30px rgba(0,0,0,.12)}}
+@media screen and (max-width:640px){body{padding:8px}.doc{padding:16px 12px}.dochd{flex-wrap:wrap}.pstamp div{font-size:64px}}
+@media print{.bar{display:none}}
+</style></head><body>
+<div id="app"><div class="msg">Loading your Invoice…</div></div>
+<script>
+(function(){
+var API='https://swpprjvubgcdsojapaad.supabase.co/functions/v1/invoice-view',LOGO='data:image/png;base64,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';
+var KIND={invoice:'INVOICE',quote:'QUOTATION',deposit:'DEPOSIT INVOICE'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function n2(v){return (Math.round((+v||0)*100)/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function rm(v){return 'RM '+n2(v)}
+function qty(v){v=+v||0;return v%1?v.toFixed(2):String(v)}
+function lng(d){if(!d)return'';var p=String(d).split('-'),n=+p[2];var s=(n%10===1&&n!==11)?'st':(n%10===2&&n!==12)?'nd':(n%10===3&&n!==13)?'rd':'th';
+ return n+s+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][+p[1]-1]+' '+p[0]}
+function amt(l){return Math.round((+l.qty||0)*(+l.price||0)*100)/100}
+function sub(r){return Math.round((r.lines||[]).reduce(function(a,l){return a+amt(l)},0)*100)/100}
+function dk(r){var k=String(r.discKind||'none');return k==='pct'||k==='rm'?k:'none'}
+function disc(r){var s=sub(r),k=dk(r),v=+r.discVal||0;var d=k==='pct'?s*Math.max(0,Math.min(100,v))/100:k==='rm'?Math.max(0,v):0;return Math.round(Math.min(d,s)*100)/100}
+function fdel(r){var left=sub(r)-disc(r);return Math.round(Math.max(0,Math.min(+r.freeDel||0,left))*100)/100}
+function off(r){return Math.round((disc(r)+fdel(r))*100)/100}
+function tot(r){return Math.round(Math.max(0,sub(r)-off(r))*100)/100}
+function doc(r,c){var bt=r.billTo||{},k=KIND[r.kind]?r.kind:'invoice',paid=r.status==='paid'&&k!=='quote';
+ var dl=dk(r)==='pct'?'DISCOUNT '+(+r.discVal||0)+'%':'DISCOUNT';
+ return '<div class="doc">'+(paid?'<div class="pstamp"><div>PAID<small>'+esc(r.paidOn?lng(r.paidOn).toUpperCase():'')+'</small></div></div>':'')+
+ '<div class="dochd"><div><div class="dockind">'+KIND[k]+'</div><b>'+esc(c.name)+'</b>'+(c.reg?'<div>'+esc(c.reg)+'</div>':'')+(c.address?'<div class="hint">'+esc(c.address)+'</div>':'')+'</div>'+
+ '<div class="docmarks"><img class="amark" src="'+LOGO+'" alt="AERA"></div>'+
+ '<div class="r"><div><b>'+(k==='quote'?'QUOTATION NO':'INVOICE NO')+'</b> : '+esc(r.no||'')+'</div><div><b>DATE</b> : '+esc(lng(r.date))+'</div>'+
+ (r.due?'<div><b>PAYMENT DUE</b> : '+esc(lng(r.due))+'</div>':'')+(r.ref?'<div><b>REFERENCE</b> : '+esc(r.ref)+'</div>':'')+
+ (paid?'<div><b>PAID</b> : '+esc(r.paidOn?lng(r.paidOn):'yes')+'</div>':'')+'</div></div>'+
+ '<div class="docbill"><b>BILL TO</b><div class="who">'+esc(bt.name)+'</div>'+(bt.reg?'<div>'+esc(bt.reg)+'</div>':'')+(bt.address?'<div>'+esc(bt.address)+'</div>':'')+(bt.contact?'<div class="hint">'+esc(bt.contact)+'</div>':'')+'</div>'+
+ '<table class="doctbl"><thead><tr><th>DESCRIPTION</th><th class="c">QTY</th><th class="c">UNIT PRICE</th><th class="c">AMOUNT</th></tr></thead><tbody>'+
+ ((r.lines||[]).map(function(l){return '<tr><td>'+esc(l.desc)+'</td><td class="c num">'+qty(l.qty)+'</td><td class="c num">'+rm(l.price)+'</td><td class="c num">'+rm(amt(l))+'</td></tr>'}).join('')||'<tr><td colspan="4">&nbsp;</td></tr>')+
+ '</tbody><tfoot>'+(off(r)?'<tr><td colspan="3" class="r">SUBTOTAL</td><td class="c num">'+rm(sub(r))+'</td></tr>'+(disc(r)?'<tr><td colspan="3" class="r">'+dl+'</td><td class="c num">&minus; '+rm(disc(r))+'</td></tr>':'')+(fdel(r)?'<tr><td colspan="3" class="r">FREE DELIVERY</td><td class="c num">&minus; '+rm(fdel(r))+'</td></tr>':''):'')+
+ '<tr><th colspan="3">TOTAL</th><th class="c num">'+rm(tot(r))+'</th></tr></tfoot></table>'+
+ '<div class="docpay"><b>'+(k==='quote'?'TOTAL QUOTED':'TOTAL PAYABLE')+'</b><div class="red">'+rm(tot(r))+'</div></div>'+
+ (r.note?'<div class="hint" style="margin-top:10px">'+esc(r.note)+'</div>':'')+
+ ((c.bank||c.acct)?'<div class="docbank">'+(c.bank?'<div><b>BANK</b> : '+esc(c.bank)+'</div>':'')+(c.acct?'<div><b>BANK ACCOUNT NO</b> : '+esc(c.acct)+'</div>':'')+'<div><b>BENEFICIARY NAME</b> : '+esc(c.bene||c.name)+'</div></div>':'')+
+ (c.note?'<div class="hint" style="margin-top:10px">'+esc(c.note)+'</div>':'')+'<div class="docsign">COMPANY\'s CHOP &amp; SIGNATURE</div></div>'}
+function show(r,c,demo){document.title=(r.kind==='quote'?'Quotation ':'Invoice ')+(r.no||'')+' · AERA Meal Prep';
+ document.getElementById('app').innerHTML='<div class="bar"><span>'+(demo?'Preview · sample Invoice':(r.kind==='quote'?'Quotation ':'Invoice ')+esc(r.no||''))+'</span><button onclick="window.print()">Save as PDF / Print</button></div>'+doc(r,c)}
+function fail(m){document.getElementById('app').innerHTML='<div class="msg">'+esc(m)+'</div>'}
+var q=new URLSearchParams(location.search),t=(q.get('t')||'').toLowerCase();
+if(q.get('demo')){fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'company'})}).then(function(r){return r.json()}).then(function(j){
+  show({kind:'invoice',no:'AERA-INV-0004',date:'2026-12-04',due:'2026-12-11',ref:'Order AERA-261204-N71J',status:'issued',billTo:{name:'The Grey Cloud Fitness Studio',reg:'',address:'Kuala Lumpur',contact:'thegreycloudfit@gmail.com'},
+   lines:[{desc:'Curry Chicken Sliced ( Fat Loss )',qty:1,price:14},{desc:'Pad Krapow Chicken Breast ( Fat Loss )',qty:1,price:11.2},{desc:'Black Pepper Chicken Sliced ( Fat Loss )',qty:1,price:17.1},{desc:'Packaging Fee · MAP Bento Box',qty:1,price:3.2},{desc:'Delivery Fee · Lalamove',qty:1,price:16.1}],discKind:'none',discVal:0,freeDel:0,note:''},j.company||{},true)}).catch(function(){fail('Could not load the preview.')});return}
+if(!/^[a-z0-9]{16,32}$/.test(t))return fail('This invoice link isn\'t valid. Please ask AERA on WhatsApp for a new one.');
+fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t})}).then(function(r){return r.json()}).then(function(j){if(!j.invoice)return fail(j.error||'Invoice not found.');show(j.invoice,j.company||{},false)}).catch(function(){fail('Could not load the invoice. Please try again.')});
+})();
+</script></body></html>
