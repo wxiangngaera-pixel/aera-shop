@@ -1934,6 +1934,12 @@ function bpRows(){return fetch(PAY.lookupUrl,{cache:'no-store'}).then(function(r
 function bpPoll(matchFn,tries){return new Promise(function(res){var n=0;(function tick(){bpRows().then(function(rows){var hit=null;rows.forEach(function(r){if(matchFn(r))hit=r});if(hit)return res(hit);if(++n>=tries)return res(null);setTimeout(tick,PAY.pollMs)}).catch(function(){if(++n>=tries)return res(null);setTimeout(tick,PAY.pollMs)})})()})}
 function bpShow(html){try{document.getElementById('bpOverlay').classList.remove('ar-on')}catch(e){}document.getElementById('bpOverlayBody').innerHTML=html;document.getElementById('bpOverlay').style.display='flex'}
 function bpClose(){document.getElementById('bpOverlay').style.display='none'}
+/* 4th Dec 2026 ( Peter : "Confirming your Payment takes too long" ) : besides the payments Sheet ( slow to refresh ), also ask the orders table
+   every second ( track_order ). The moment the paid Order is booked, the page says Payment Successful. */
+(function(){var _bp=bpPoll;bpPoll=function(fn,tries){var no='';try{var p=JSON.parse(sessionStorage.getItem('aera.pendingOrder')||localStorage.getItem('aera.pendingOrder')||'null');no=(p&&p.kind!=='topup'&&p.orderNo)?String(p.orderNo):''}catch(e){}
+ if(!no)return _bp(fn,tries);var stop=false;
+ var fast=new Promise(function(res){var n=0;(function tick(){if(stop)return;fetch(ORD_SB+'/rest/v1/rpc/track_order',{method:'POST',headers:{apikey:ORD_ANON,Authorization:'Bearer '+ORD_ANON,'Content-Type':'application/json'},body:JSON.stringify({p_order_no:no})}).then(function(r){return r.json()}).then(function(j){if(Array.isArray(j)&&j.length)return res({Key:'order:'+no,Status:'paid'});if(++n<tries)setTimeout(tick,1000)}).catch(function(){if(++n<tries)setTimeout(tick,1000)})})()});
+ return Promise.race([fast,_bp(fn,tries)]).then(function(r){stop=true;return r})}})();
 /* Peter 21st Oct 2026 : Billplz only takes a Malaysian mobile. An overseas number ( or one saved without its country code or leading 0 ) made it refuse the bill,
    so only a clear Malaysian mobile ( 01… / 601… / +601… ) is sent ; any other number is left out and Billplz uses the customer's email. */
 function bpPhone(p){var s=String(p||'').trim(),d=s.replace(/\D/g,'');if(/^(\+|00)/.test(s))d=d.replace(/^00/,'');else if(!/^(0|60)/.test(d))return '';if(!/^(0|60)/.test(d))return '';try{return coMy(s)?p:''}catch(e){return ''}}
