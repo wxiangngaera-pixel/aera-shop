@@ -1024,7 +1024,7 @@ async function coBill(){
  var gone=oosInCart();
  if(gone.length)return m.innerHTML='<div class="msg warn"><b>'+gone.join('</b>, <b>')+'</b> '+
    (gone.length===1?'is':'are')+' out of stock. Remove '+(gone.length===1?'it':'them')+' and try again.</div>';
- if(!signedIn()&&!coOn()){renderAuthGate();return m.innerHTML='<div class="msg warn">Please sign in first.</div>'}
+ if(!signedIn()&&!coOn()&&!waGuest()){renderAuthGate();return m.innerHTML='<div class="msg warn">Please sign in first.</div>'}
  var name=document.getElementById('name').value.trim(),email=document.getElementById('email').value.trim(),
   phone=coPhone(),date=document.getElementById('date').value,
   slot=document.getElementById('slot').value,notes=coNotes((document.getElementById('notes')||{}).value||'');
@@ -1870,7 +1870,7 @@ async function pay(){var m=document.getElementById('payMsg');m.innerHTML='';
  if(gone.length)return m.innerHTML='<div class="msg warn"><b>'+gone.join('</b>, <b>')+
   '</b> '+(gone.length===1?'has':'have')+' just gone out of stock. Remove '+(gone.length===1?'it':'them')+
   ' from your order and the rest is good to go.</div>';
- if(!signedIn()&&!coOn()){renderAuthGate();var g=document.getElementById('authGate');if(g)g.scrollIntoView({behavior:'smooth',block:'center'});
+ if(!signedIn()&&!coOn()&&!waGuest()){renderAuthGate();var g=document.getElementById('authGate');if(g)g.scrollIntoView({behavior:'smooth',block:'center'});
   return m.innerHTML='<div class="msg warn">Please sign in or create an account before you order — it is how we keep your order, your points and your addresses together.</div>'}
  var name=document.getElementById('name').value.trim(),email=document.getElementById('email').value.trim(),phone=coPhone(),date=document.getElementById('date').value,slot=document.getElementById('slot').value,notes=coNotes(document.getElementById('notes').value.trim());
  if(coRiderBad())return m.innerHTML='<div class="msg warn">The Malaysian number for the Rider looks wrong. Fix it, or leave it blank and our Rider will WhatsApp Call you.</div>'; if(!name)return m.innerHTML='<div class="msg warn">Please enter your name.</div>';
@@ -2258,9 +2258,11 @@ function tuReturn(){var p=null;try{p=JSON.parse(sessionStorage.getItem('aera.top
 (function(){if(PAY.gateway==='chip'){document.getElementById('secureTxt').textContent="FPX Online Banking, ShopeePay, DuitNow QR or Card. Secure Payment : We never see your Card or Bank Details."}if(PAY.gateway==='billplz'){document.getElementById('secureTxt').textContent="FPX Online Banking, Touch N Go eWallet, GrabPay, Boost, ShopeePay, DuitNow QR or Card. Secured by Billplz. We never see your Card or Bank Details."}var q=location.search;if(bpReturn())return;if(q.indexOf('donation=success')>=0){if(tuReturn())return;CART={};save();try{localStorage.removeItem('aera.plan')}catch(e){}bdayMarkUsed();return}var m=/[?&]add=([A-Z0-9-]+)/i.exec(q);if(m&&CAT[m[1].toUpperCase()]){var sku=m[1].toUpperCase();CART[sku]=(CART[sku]||0)+1;save();FILTER=sku.indexOf('BUNDLE')===0?'fat':CAT[sku].goal;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.f===FILTER)});if(window.innerWidth<=940)openCart();history.replaceState(null,'',location.pathname)}})();
 /* ===== Signed-in account (copy left in this browser by the My Account page) ===== */
 function signedIn(){return !!(ACCT&&ACCT.email)}
+/* 4th Dec 2026 ( Peter ) : a WhatsApp Order link ( ?wa= ) is a guest checkout : Email + Pay, no sign-in */
+function waGuest(){return !!window.AERA_WA_GUEST}
 function authUrl(a){return 'https://my.chatbees.io/p/dtTMaV?next=checkout#'+a}
 function renderAuthGate(){var el=document.getElementById('authGate');if(!el)return;
- if(signedIn()||coOn()){el.innerHTML='';return}
+ if(signedIn()||coOn()||waGuest()){el.innerHTML='';return}
  el.innerHTML='<div class="agate"><b>Sign in to place your order</b>'+
   '<small>Your Order, AERA Points and Delivery Addresses all live in your Account. It takes a moment to create one, and your Cart is kept while you do.</small>'+
   '<div class="arow"><a class="btn btn-y s" href="'+authUrl('signup')+'">Create An Account</a>'+
@@ -4410,6 +4412,10 @@ hook();W.addEventListener('DOMContentLoaded',hook);W.addEventListener('load',hoo
   if(j.status==='paid'){try{sessionStorage.removeItem('aera.wa')}catch(_){}banner('✅ This WhatsApp Order is paid'+(j.order_no?' ( '+j.order_no+' )':'')+'. Thank you!','done');return}
   if(j.status==='expired'){banner('⏰ This WhatsApp Order link has expired. Please ask AERA in WhatsApp for a new one.');return}
   try{sessionStorage.setItem('aera.wa',t)}catch(_){}
+  // 4th Dec 2026 ( Peter ) : a WhatsApp Order is a guest checkout : no Log in / Sign Up bar over the Pay button, no Referral Code box
+  try{if(!el('aeraWaGuest')){var st=document.createElement('style');st.id='aeraWaGuest';st.textContent='#aeraBar{display:none!important}';document.head.appendChild(st)}
+   var rc=el('refCode'),rd=rc&&rc.closest('details');if(rd)rd.style.display='none';
+   window.AERA_WA_GUEST=true;if(typeof renderAuthGate==='function')renderAuthGate()}catch(_){}
   var o=j.order||{},first=false;try{first=localStorage.getItem('aera.waDone')!==t}catch(_){first=true}
   if(first){
    // 1 ) the Cart : exactly the WhatsApp Meals
