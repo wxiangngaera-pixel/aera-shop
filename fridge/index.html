@@ -1041,7 +1041,7 @@ function dlBill(id){
     '<td class="r">'+rm((+l.qty||0)*(+(l.cost!=null?l.cost:0)))+'</td></tr>'}).join('')
   : '<tr><td>'+esc(b.note||(cr?'Boxes returned':'Boxes delivered'))+'</td><td class="r">'+(+b.boxes||0)+
     '</td><td class="r"></td><td class="r">'+rm(amt)+'</td></tr>';
- var doc='<!DOCTYPE html><html><head><meta charset="utf-8">'+
+ var doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(b.id)+'</title>'+
   '<sty'+'le>body{font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#0B1C36;margin:32px;max-width:720px}'+
   'h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}.sub{color:#5A6B87;font-size:12px;margin:0 0 22px}'+
   '.hd{display:flex;justify-content:space-between;gap:24px;margin-bottom:22px;flex-wrap:wrap}'+
@@ -1058,7 +1058,7 @@ function dlBill(id){
    '<div><b>'+(cr?'Credit Note No':'Invoice No')+'</b>'+esc(b.id)+'</div>'+
    '<div><b>Date</b>'+niceDate(String(b.on_date).slice(0,10))+'</div>'+
    '<div><b>Fridge</b>'+esc((CUR&&CUR.name)||'')+'</div>'+
-   '<div><b>Billed To</b>'+esc((CUR&&CUR.partner)||(CUR&&CUR.name)||'')+'</div></div>'+
+   '<div><b>Billed To</b>'+esc((CUR&&CUR.partner)||(CUR&&CUR.name)||'')+(CUR&&CUR.address?'<br>'+esc(CUR.address):'')+'</div></div>'+
   '<table><thead><tr><th>Item</th><th class="r">Boxes</th><th class="r">Each</th><th class="r">Amount</th></tr></thead>'+
   '<tbody>'+body+
   '<tr class="t"><td>'+(cr?'Total Credited':'Total Due')+'</td><td class="r">'+(+b.boxes||0)+'</td><td></td><td class="r">'+rm(amt)+'</td></tr>'+
@@ -1079,7 +1079,7 @@ function dlDO(id){
  var lines=(b.lines&&b.lines.length)?b.lines:[{meal:b.note||'Boxes delivered',qty:+b.boxes||0}];
  var tot=lines.reduce(function(a,l){return a+(+l.qty||0)},0);
  var body=lines.map(function(l,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(l.meal)+'</td><td class="r">'+(+l.qty||0)+'</td></tr>'}).join('');
- var doc='<!DOCTYPE html><html><head><meta charset="utf-8">'+
+ var doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(no)+'</title>'+
   '<sty'+'le>body{font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#0B1C36;margin:32px;max-width:720px}'+
   'h1{font-size:19px;margin:0 0 2px}.sub{color:#5A6B87;font-size:12px;margin:0 0 22px}'+
   '.hd{display:flex;justify-content:space-between;gap:24px;margin-bottom:22px;flex-wrap:wrap}'+
