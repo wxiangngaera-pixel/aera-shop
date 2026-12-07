@@ -69,7 +69,11 @@ function checkout(){if(!D.getElementById('optDelivery')||typeof W.setFul!=='func
    if(f!=='delivery'&&DT.on)dtOff();
    if(f==='delivery'&&!DT.on&&!DT.asked&&DT.list.length){DT.asked=true;setTimeout(sheet,150)}
    paintBox();return r};W.setFul.__dt=1}
- var oR=W.refee;if(!oR.__dt){W.refee=function(){var r=oR.apply(this,arguments);if(DT.on&&DT.card){W.FEE_RM=+DT.card.half;var fm=D.getElementById('feeMsg');if(fm)fm.innerHTML='<div class="msg ok">🤝 Together with '+E(DT.card.name||'your partner')+' · ONE Rider · you pay half the Delivery Fee : '+rm(DT.card.half)+'</div>';try{W.renderCart()}catch(e){}}return r};W.refee.__dt=1}
+ var oR=W.refee;if(!oR.__dt){W.refee=function(){var r=oR.apply(this,arguments);enforce(true);return r};W.refee.__dt=1}
+ /* the live Lalamove price comes back later and sets the full fee again : keep the half fee while Deliver Together is on */
+ var oC=W.renderCart;if(typeof oC==='function'&&!oC.__dt){W.renderCart=function(){if(DT.on&&DT.card)W.FEE_RM=+DT.card.half;return oC.apply(this,arguments)};W.renderCart.__dt=1}
+ D.addEventListener('click',function(){if(DT.on&&DT.card)W.FEE_RM=+DT.card.half},true);
+ setInterval(function(){enforce(false)},400);
  ['addrMissing','addrFull','coNotes'].forEach(function(fn){var o=W[fn];if(typeof o!=='function'||o.__dt)return;
   W[fn]=fn==='addrMissing'?function(){return DT.on?'':o.apply(this,arguments)}:fn==='addrFull'?function(){return DT.on&&DT.card?String(DT.card.address||''):o.apply(this,arguments)}:
    function(){var r=o.apply(this,arguments);if(!DT.on||!DT.card)return r;var t='🤝 Deliver Together with : '+DT.card.order_no;return r?t+' · '+r:t};W[fn].__dt=1});
@@ -78,6 +82,9 @@ function checkout(){if(!D.getElementById('optDelivery')||typeof W.setFul!=='func
    else note('That Deliver Together link has closed : the Order is on its way or already linked. You can still order as normal.')})}
  else if(tok())rpc('dt_partner_orders').then(function(L){DT.list=(Array.isArray(L)?L:[]).filter(joinable);if(DT.list.length&&W.FUL==='delivery'&&!DT.asked){DT.asked=true;sheet()}paintBox()});
  return true}
+function enforce(force){if(!DT.on||!DT.card)return;var h=+DT.card.half,fm=D.getElementById('feeMsg'),ch=W.FEE_RM!==h;W.FEE_RM=h;
+ if(fm&&fm.textContent.indexOf('Together with')<0)fm.innerHTML='<div class="msg ok">🤝 Together with '+E(first(DT.card.name)||'your partner')+' · ONE Rider · you pay half the Delivery Fee : '+rm(h)+'</div>';
+ if(ch||force){try{W.renderCart()}catch(e){}}}
 function waitReady(cb){var n=0,iv=setInterval(function(){n++;if(D.getElementById('date')&&D.getElementById('slot')){clearInterval(iv);cb()}else if(n>40)clearInterval(iv)},250)}
 function note(t){var m=D.createElement('div');m.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:99991;background:'+NAVY+';color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;max-width:480px;margin:0 auto';m.textContent=t;D.body.appendChild(m);setTimeout(function(){m.remove()},7000)}
 function sheet(){if(!DT.list.length||D.getElementById('dtSheetBg'))return;var L=DT.list,pick=0;
@@ -109,7 +116,7 @@ function paintBox(){var host=D.getElementById('deliveryBox');if(!host)return;var
  if(!b){b=D.createElement('div');b.id='dtBox';b.style.cssText='margin:0 0 12px';host.insertBefore(b,host.firstChild)}
  var c=DT.card;
  b.innerHTML='<label class="lb" for="dtSel">Deliver Together with</label><select id="dtSel" style="width:100%;border:1.5px solid '+NAVY+'">'+DT.list.map(function(x,i){return '<option value="'+i+'"'+(c&&c.order_no===x.order_no?' selected':'')+'>'+E(first(x.name)||'Partner')+' · '+E(dShort(x.date))+' · '+E(slotTxt(x.slot))+'</option>'}).join('')+'<option value="-1"'+(c?'':' selected')+'>No, my own Delivery</option></select>'+
-  (c?'<div class="dtcard" style="margin-top:8px"><div class="dtk">🔒 Same as '+E(first(c.name)||'your partner')+'</div><div class="dtv">'+E(dLong(c.date))+' · '+E(slotTxt(c.slot))+'</div><div class="dtk">'+E(c.address)+' · '+(c.handover==='door'?'Door-to-Door':'Drop-Off Point')+'</div><div style="font-size:13px;margin-top:4px;color:#146C43;font-weight:600">Delivery Fee : '+rm(c.half)+' ( half of '+rm(c.fee)+' )</div></div><div class="hint" style="margin-top:6px">Filled in from '+E(first(c.name)||'their')+' Order and locked so both Orders match. Choose "No, my own Delivery" to change them.</div>':'');
+  (c?'<div class="dtcard" style="margin-top:8px"><div class="dtk">🔒 Same as '+E(first(c.name)||'your partner')+'</div><div class="dtv">'+E(dLong(c.date))+' · '+E(slotTxt(c.slot))+'</div><div class="dtk">'+E(c.address)+' · '+(c.handover==='door'?'Door-to-Door':'Drop-Off Point')+'</div><div style="font-size:13px;margin-top:4px;color:#146C43;font-weight:600">Delivery Fee : '+rm(c.half)+' ( half of '+rm(c.fee)+' )</div></div><div class="hint" style="margin-top:6px">Filled in from '+(first(c.name)?E(first(c.name))+'\'s':'their')+' Order and locked so both Orders match. Choose "No, my own Delivery" to change them.</div>':'');
  var s=b.querySelector('#dtSel');s.onchange=function(){var i=+s.value;if(i<0)dtOff();else dtOn(DT.list[i])}}
 
 /* ================= Payment Successful : invite card ================= */
