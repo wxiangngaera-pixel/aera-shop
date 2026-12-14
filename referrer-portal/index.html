@@ -1581,7 +1581,17 @@ window.__aeraRefBank.report=async function(){if(busy)return;busy=true;var b=docu
    '<div class="bar"><button onclick="window.print()">🖨 Print / Save as PDF</button><button id="dl">⬇ Download CSV</button></div>'+
    '<table><thead><tr>'+head.map(function(h,k){return '<th class="'+(k>=4&&k<=12?'r':'')+'">'+E(h)+'</th>'}).join('')+'</tr></thead><tbody>'+
    lines.map(function(l){return '<tr>'+l.map(function(x,k){return '<td class="'+(k>=4&&k<=12?'r':'')+'">'+E(isM(k)?money(x):x)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'+
-   '<tfoot><tr><td colspan="4">Total</td>'+[4,5,6,7,8,9,10,11,12].map(function(k){return '<td class="r">'+E(isM(k)?money(tot[k]):(tot[k]||0))+'</td>'}).join('')+'<td colspan="5"></td></tr></tfoot></table><script id="aera-ref-markpaid">
+   '<tfoot><tr><td colspan="4">Total</td>'+[4,5,6,7,8,9,10,11,12].map(function(k){return '<td class="r">'+E(isM(k)?money(tot[k]):(tot[k]||0))+'</td>'}).join('')+'<td colspan="5"></td></tr></tfoot></table></body></html>');
+  w.document.close();
+  w.document.getElementById('dl').onclick=function(){var bl=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});var a=w.document.createElement('a');a.href=URL.createObjectURL(bl);a.download='AERA-Referral-Report-'+(month||'all-time')+'.csv';w.document.body.appendChild(a);a.click();a.remove()};
+ }catch(e){alert('Could not build the report : '+(e&&e.message||e))}finally{window.__REF_AS=keepAs;busy=false;if(b)b.textContent='📄 Generate Report'}};
+/* keep the card in place whenever the page re-renders */
+var t0=setInterval(function(){if(typeof window.render==='function'&&!window.__aeraRefBankWrapped){window.__aeraRefBankWrapped=1;var orig=window.render;window.render=function(){var r=orig.apply(this,arguments);try{paintBank();paintBtn()}catch(e){}return r};clearInterval(t0)}},300);
+var t1=setInterval(function(){if(sb()){clearInterval(t1);loadBank()}},500);
+new MutationObserver(function(){paintBtn()}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<script id="aera-ref-markpaid">
 /* Peter 14th Dec 2026 : Orders in [Month] shows the Total only, with "Show Orders" to drop the Orders down ( everyone ).
    Every Month shows the latest Month only, with "Show Earlier Months" to open the rest and hide them again ( everyone ).
    On Peter's own accounts only, while "Viewing as" a Referrer : a Mark Paid button under each Pending Month ( tap, then tap again to confirm )
@@ -1633,15 +1643,5 @@ document.addEventListener('click',async function(ev){var t=ev.target;if(!t||!t.c
 var q=0;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;deco()},60)}).observe(document.documentElement,{childList:true,subtree:true});
 var css=document.createElement('style');css.textContent='.em-tog{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid #CBD9F0;background:#EDF3FD;color:#16479E;font:800 14px Montserrat,system-ui,sans-serif;cursor:pointer}.mp2{border:0;border-radius:999px;background:#16479E;color:#FDB913;font:800 12.5px Montserrat,system-ui,sans-serif;padding:7px 14px;cursor:pointer;margin:6px 0 0}.mp2.sure{background:#FDB913;color:#16479E}.mp2.u{background:none;color:#5B6B86;text-decoration:underline;font-weight:600;padding:6px 2px}.mp2.u.sure{background:#FDE7E7;color:#B42318;text-decoration:none;padding:6px 10px}';document.head.appendChild(css);
 deco();if(!ok)check();
-})();
-</script>
-</body></html>');
-  w.document.close();
-  w.document.getElementById('dl').onclick=function(){var bl=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});var a=w.document.createElement('a');a.href=URL.createObjectURL(bl);a.download='AERA-Referral-Report-'+(month||'all-time')+'.csv';w.document.body.appendChild(a);a.click();a.remove()};
- }catch(e){alert('Could not build the report : '+(e&&e.message||e))}finally{window.__REF_AS=keepAs;busy=false;if(b)b.textContent='📄 Generate Report'}};
-/* keep the card in place whenever the page re-renders */
-var t0=setInterval(function(){if(typeof window.render==='function'&&!window.__aeraRefBankWrapped){window.__aeraRefBankWrapped=1;var orig=window.render;window.render=function(){var r=orig.apply(this,arguments);try{paintBank();paintBtn()}catch(e){}return r};clearInterval(t0)}},300);
-var t1=setInterval(function(){if(sb()){clearInterval(t1);loadBank()}},500);
-new MutationObserver(function(){paintBtn()}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
