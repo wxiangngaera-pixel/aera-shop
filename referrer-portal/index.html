@@ -1581,7 +1581,61 @@ window.__aeraRefBank.report=async function(){if(busy)return;busy=true;var b=docu
    '<div class="bar"><button onclick="window.print()">🖨 Print / Save as PDF</button><button id="dl">⬇ Download CSV</button></div>'+
    '<table><thead><tr>'+head.map(function(h,k){return '<th class="'+(k>=4&&k<=12?'r':'')+'">'+E(h)+'</th>'}).join('')+'</tr></thead><tbody>'+
    lines.map(function(l){return '<tr>'+l.map(function(x,k){return '<td class="'+(k>=4&&k<=12?'r':'')+'">'+E(isM(k)?money(x):x)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'+
-   '<tfoot><tr><td colspan="4">Total</td>'+[4,5,6,7,8,9,10,11,12].map(function(k){return '<td class="r">'+E(isM(k)?money(tot[k]):(tot[k]||0))+'</td>'}).join('')+'<td colspan="5"></td></tr></tfoot></table></body></html>');
+   '<tfoot><tr><td colspan="4">Total</td>'+[4,5,6,7,8,9,10,11,12].map(function(k){return '<td class="r">'+E(isM(k)?money(tot[k]):(tot[k]||0))+'</td>'}).join('')+'<td colspan="5"></td></tr></tfoot></table><script id="aera-ref-markpaid">
+/* Peter 14th Dec 2026 : Orders in [Month] shows the Total only, with "Show Orders" to drop the Orders down ( everyone ).
+   Every Month shows the latest Month only, with "Show Earlier Months" to open the rest and hide them again ( everyone ).
+   On Peter's own accounts only, while "Viewing as" a Referrer : a Mark Paid button under each Pending Month ( tap, then tap again to confirm )
+   and a small Undo under each Paid Month. The server ( referrer-feed ) checks the account again before it writes,
+   and stamps every Order of that Month Paid with today's date. */
+(function(){if(window.__aeraMarkPaid)return;window.__aeraMarkPaid=1;
+var OWN=['wxiangng@hotmail.com','wxiangngaera@gmail.com'],ok=window.__MP_PREVIEW===1,emOpen=false,ordOpen=false,busy=false;
+var RF='https://swpprjvubgcdsojapaad.supabase.co/functions/v1/referrer-feed';
+function paidV(v){return /^(y|yes|true|1|paid)$/i.test(String(v||''))}
+function rowsOf(m){return ((window.R&&R.rows)||[]).filter(function(r){return String(r.Month||'')===m})}
+function isPaidM(m){var L=rowsOf(m);return L.length&&L.every(function(r){return paidV(r.Paid)})}
+function months(){var o={};((window.R&&R.rows)||[]).forEach(function(r){if(r.Month)o[r.Month]=1});return Object.keys(o).sort().reverse()}
+function today(){return new Date(Date.now()+8*3600e3).toISOString().slice(0,10)}
+async function check(){var c=window.__REF_SB;if(!c)return setTimeout(check,800);
+ try{var s=(await c.auth.getSession()).data.session;var em=String(s&&s.user&&s.user.email||'').toLowerCase();if(OWN.indexOf(em)>=0){ok=true;deco()}}catch(e){}}
+function card(){var st=document.getElementById('state');if(!st)return null;
+ return [].slice.call(st.querySelectorAll('.card')).filter(function(c){var h=c.querySelector('h2');return h&&/Every Month|所有月份/.test(h.textContent)})[0]||null}
+function ordFold(){var st=document.getElementById('state');if(!st)return;var h=[].slice.call(st.querySelectorAll('.card h2')).filter(function(x){return /^(Orders in|订单)/.test(x.textContent.trim())})[0];if(!h)return;
+ var cd=h.closest('.card'),items=[].slice.call(cd.querySelectorAll('tbody tr')).filter(function(t){return !/^\s*(Total|合计)/.test((t.firstElementChild&&t.firstElementChild.textContent)||'')});
+ items.forEach(function(t){var d=ordOpen?'':'none';if(t.style.display!==d)t.style.display=d});var b=cd.querySelector('.ord-tog');
+ if(!items.length){if(b)b.remove();return}
+ if(!b){var w=cd.querySelector('.tblwrap');if(!w)return;b=document.createElement('button');b.type='button';b.className='em-tog ord-tog';w.parentNode.insertBefore(b,w.nextSibling)}
+ var zh=document.documentElement.lang==='zh';setT(b,ordOpen?(zh?'收起订单 ▴':'Hide Orders ▴'):(zh?'显示订单 ( '+items.length+' ) ▾':'Show Orders ( '+items.length+' ) ▾'))}
+function setT(el,t){if(el.textContent!==t)el.textContent=t}
+function deco(){ordFold();var em=card();if(!em)return;var trs=[].slice.call(em.querySelectorAll('tbody tr'));
+ // fold : latest Month only, unless opened
+ trs.forEach(function(tr,i){var d=(i===0||emOpen)?'':'none';if(tr.style.display!==d)tr.style.display=d});
+ var tg=em.querySelector('.em-tog');
+ if(trs.length<2){if(tg)tg.remove()}else{if(!tg){tg=document.createElement('button');tg.type='button';tg.className='em-tog';em.appendChild(tg)}
+  var zh=document.documentElement.lang==='zh'||/所有月份/.test(em.textContent);
+  setT(tg,emOpen?(zh?'收起 ▴':'Hide Earlier Months ▴'):(zh?'显示更早月份 ( '+(trs.length-1)+' ) ▾':'Show Earlier Months ( '+(trs.length-1)+' ) ▾'))}
+ // Mark Paid : Peter's accounts, viewing a Referrer
+ if(!ok||!(window.__REF_AS||window.__MP_PREVIEW===1))return;var ms=months();
+ trs.forEach(function(tr,i){var m=ms[i];if(!m||tr.querySelector('.mp2'))return;var chip=tr.querySelector('td .chip');var td=chip?chip.parentNode:tr.lastElementChild;if(!td)return;
+  td.insertAdjacentHTML('beforeend',isPaidM(m)?'<br><button type="button" class="mp2 u" data-m="'+m+'">Undo</button>':'<br><button type="button" class="mp2" data-m="'+m+'">Mark Paid</button>')})}
+async function send(m,paid){var c=window.__REF_SB,s=(await c.auth.getSession()).data.session;if(!s)throw new Error('Please sign in again.');
+ var r=await fetch(RF,{method:'POST',headers:{'Content-Type':'application/json',apikey:c.supabaseKey||'',Authorization:'Bearer '+s.access_token},body:JSON.stringify({as:window.__REF_AS,markPaid:{month:m,paid:paid}})});
+ var j=await r.json().catch(function(){return{}});if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));return j}
+document.addEventListener('click',async function(ev){var t=ev.target;if(!t||!t.closest)return;
+ if(t.closest('.ord-tog')){ordOpen=!ordOpen;deco();return}
+ if(t.closest('.em-tog')){emOpen=!emOpen;deco();return}
+ var b=t.closest('.mp2');if(!b||busy)return;ev.stopPropagation();var undo=b.classList.contains('u');
+ if(b.getAttribute('data-sure')!=='1'){b.setAttribute('data-sure','1');b.classList.add('sure');b.textContent=undo?'Tap to undo':'Tap to confirm';
+  setTimeout(function(){if(b.isConnected&&b.getAttribute('data-sure')==='1'){b.removeAttribute('data-sure');b.classList.remove('sure');b.textContent=undo?'Undo':'Mark Paid'}},4000);return}
+ var m=b.getAttribute('data-m');busy=true;b.textContent='Saving…';
+ try{var at=today();if(window.__MP_PREVIEW!==1){var j=await send(m,!undo);at=j.paidAt||at}
+  rowsOf(m).forEach(function(r){r.Paid=undo?'':'yes';r.PaidAt=undo?'':at;if(undo)r.PaidRef=''});try{render()}catch(e){}setTimeout(deco,60)}
+ catch(e){b.textContent='Could not save';b.title=String(e.message||e)}busy=false},true);
+var q=0;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;deco()},60)}).observe(document.documentElement,{childList:true,subtree:true});
+var css=document.createElement('style');css.textContent='.em-tog{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid #CBD9F0;background:#EDF3FD;color:#16479E;font:800 14px Montserrat,system-ui,sans-serif;cursor:pointer}.mp2{border:0;border-radius:999px;background:#16479E;color:#FDB913;font:800 12.5px Montserrat,system-ui,sans-serif;padding:7px 14px;cursor:pointer;margin:6px 0 0}.mp2.sure{background:#FDB913;color:#16479E}.mp2.u{background:none;color:#5B6B86;text-decoration:underline;font-weight:600;padding:6px 2px}.mp2.u.sure{background:#FDE7E7;color:#B42318;text-decoration:none;padding:6px 10px}';document.head.appendChild(css);
+deco();if(!ok)check();
+})();
+</script>
+</body></html>');
   w.document.close();
   w.document.getElementById('dl').onclick=function(){var bl=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});var a=w.document.createElement('a');a.href=URL.createObjectURL(bl);a.download='AERA-Referral-Report-'+(month||'all-time')+'.csv';w.document.body.appendChild(a);a.click();a.remove()};
  }catch(e){alert('Could not build the report : '+(e&&e.message||e))}finally{window.__REF_AS=keepAs;busy=false;if(b)b.textContent='📄 Generate Report'}};
