@@ -534,7 +534,9 @@ function monthShort(m){var p=String(m||'').split('-');if(p.length<2)return Strin
  var d=new Date(+p[0],+p[1]-1,1);return isNaN(d)?String(m):d.toLocaleDateString('en-MY',{month:'short'})}
 function fmtDate(d){var x=new Date(String(d||'').slice(0,10)+'T00:00:00');if(isNaN(x))return String(d||'');var n=x.getDate(),s=(n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th');return n+s+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getMonth()]+' '+x.getFullYear()}
 function rows(j){var out=[],hd=j&&Array.isArray(j.headers)?j.headers:null,raw=Array.isArray(j)?j:(j&&(j.data||j.rows))||[];
- raw.forEach(function(r){if(Array.isArray(r)&&hd){var o={};hd.forEach(function(k,i){o[k]=r[i]});out.push(o)}else if(r&&typeof r==='object')out.push(r)});return out}
+ raw.forEach(function(r){if(Array.isArray(r)&&hd){var o={};hd.forEach(function(k,i){o[k]=r[i]});out.push(o)}else if(r&&typeof r==='object')out.push(r)});
+ /* Peter 15th Dec 2026 : an Order written to the sheet twice counts once ( the first row is the one AERA keeps up to date ) */
+ var seen={};return out.filter(function(r){var k=String(r.OrderNo||'').trim().toUpperCase();if(!k)return true;if(seen[k])return false;seen[k]=1;return true})}
 /* Inside the Kitchen Console the page is fed by the console ( Peter picks any Referrer there ) instead of the sheet. */
 window.aeraRefReload=function(){R.year='';R.month='';load()};
 function load(){var F=null;try{if(window.top!==window&&typeof window.parent.aeraRefFeed==='function')F=window.parent.aeraRefFeed}catch(e){}
