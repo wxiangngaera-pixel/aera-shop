@@ -39,7 +39,7 @@ var MERCH=[
  {icon:'\u{1F9CA}',name:'Insulated Cooler Bag',blurb:'Keeps a full week of boxes chilled on the way home.'},
  {icon:'\u{1F963}',name:'Bento Tumbler',blurb:'Keeps a meal warm until you are ready to eat it.'}
 ];
-var LOGO_MARK='https://resource.aeramealprep.net/assets/images/logo.png';
+var LOGO_MARK='https://aeramealprep.net/t/aera-logo.png';
 var APS={rows:null,loaded:false,failed:false,email:'',key:'',available:0,timer:null};
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
