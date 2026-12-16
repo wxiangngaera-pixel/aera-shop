@@ -332,6 +332,7 @@ var MEALS = [
  ["MEAL-19","Curry Chicken Sliced","fat",14.0,651,45,57,27,"https://my.chatbees.io/objects/quick-uploads/1302/c5ac5dbd6b40f89e.jpg"],
  ["MEAL-34","Egg Fried Brown Rice","mass",24.4,885,42,103,34,"https://my.chatbees.io/objects/quick-uploads/1302/e478eb3ebf3769cc.jpg"],
  ["MEAL-30","Gam Hiong Chicken Breast","mass",19.2,1264,63,132,54,"https://my.chatbees.io/objects/quick-uploads/1302/0c7c881b9c97ae2e.jpg"],
+ ["MEAL-60","Gingered Spring Onion Chicken Sliced","fat",15.4,744,44,66,34,"https://swpprjvubgcdsojapaad.supabase.co/storage/v1/object/public/motion/meal-photos/gingered-spring-onion-chicken-sliced-fat-loss.png"],
  ["MEAL-14","Garlic Mashed Potato with Grilled Chicken Chop & Brown Sauce","fat",24.3,652,43,65,24,"https://my.chatbees.io/objects/quick-uploads/1302/163c79a8c25dbc56.jpg"],
  ["MEAL-21","Gingered Spring Onion Toman Fish Sliced","mass",26.0,798,42,89,30,"https://my.chatbees.io/objects/quick-uploads/1302/378629b116cf880d.jpg"],
  ["MEAL-9","Green Curry Chicken Sliced","fat",16.6,653,43,61,27,"https://my.chatbees.io/objects/quick-uploads/1302/f1f440404d9bdc9f.jpg"],
